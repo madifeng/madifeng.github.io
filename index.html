@@ -4,12 +4,12 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#0a0e1b">
-<meta name="description" content="MDF 游戏厅 · 僵尸危机。手机横屏或电脑即开即玩，一个人守住天台，或和朋友双人同屏闯关。">
+<meta name="description" content="MDF 游戏厅 · 僵尸危机。手机横屏或电脑即开即玩，在街区或天台独自闯关，也可以和朋友双人同屏。">
 <title>MDF 游戏厅 · 僵尸危机</title>
 <link rel="icon" href="icon.svg" type="image/svg+xml">
-<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="style.css?v=d7">
 <script src="scene.js" defer></script>
-<script src="lobby.js" defer></script>
+<script src="lobby.js?v=d7" defer></script>
 </head>
 <body>
 <svg aria-hidden="true" class="defs" xmlns="http://www.w3.org/2000/svg">
@@ -38,9 +38,13 @@
       <i class="sparks"></i>
     </div>
     <div class="text">
-      <div class="eyebrow"><b></b>天台守夜 <span>NIGHT SHIFT</span></div>
+      <div class="eyebrow"><b></b>第 7 区 <span>NIGHT SHIFT</span></div>
       <h1 id="title">僵尸<em>危机</em></h1>
-      <p>守住第 7 区天台，挺过五波尸潮。<br>拾取掉落装备，选好强化，活到天亮。</p>
+      <p>从一把小手枪开始，守住第 7 区。<br>拾取冲锋枪和激光枪，挺过五波尸潮。</p>
+      <div role="group" class="map-choice" aria-label="选择地图">
+        <button type="button" data-map="street" aria-pressed="true">街区封锁</button>
+        <button type="button" data-map="roof" aria-pressed="false">天台守夜</button>
+      </div>
       <div class="actions">
         <a class="solo" href="zombie-crisis/?mode=solo"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3v18l15-9z" fill="currentColor"/></svg>单人突围</a>
         <a href="zombie-crisis/?mode=duo"><svg><use href="#people"/></svg>双人同屏</a>
@@ -51,9 +55,9 @@
   <section class="gallery" aria-labelledby="screens">
     <div class="section-head"><h2 id="screens">游戏实况</h2><span>电脑键鼠 <i></i> 手机横屏</span></div>
     <div class="shots">
-      <button data-name="单人突围"><img alt="单人突围" src="solo.png" width="960" height="540"><svg><use href="#zoom"/></svg></button>
-      <button data-name="双人同屏"><img alt="双人同屏" src="duo.png" width="844" height="390"><svg><use href="#zoom"/></svg></button>
-      <button data-name="波次强化"><img alt="波次强化" src="upgrade.png" width="960" height="540"><svg><use href="#zoom"/></svg></button>
+      <button data-name="单人突围"><img alt="激光枪实战" src="solo.png?v=d7" width="960" height="540"><svg><use href="#zoom"/></svg></button>
+      <button data-name="双人同屏"><img alt="双人同屏" src="duo.png?v=d7" width="960" height="540"><svg><use href="#zoom"/></svg></button>
+      <button data-name="波次强化"><img alt="波次强化" src="upgrade.png?v=d7" width="960" height="540"><svg><use href="#zoom"/></svg></button>
     </div>
   </section>
 </main>
@@ -62,14 +66,14 @@
   <div class="dialog-head"><h2 id="manual-title">操作指南</h2><button class="close" aria-label="关闭"><svg><use href="#close"/></svg></button></div>
   <div class="devices"><button data-how="desktop">电脑键鼠</button><button data-how="mobile">手机横屏</button></div>
   <section id="desktop">
-    <h3>1P · 单人或双人</h3><p><kbd>WASD</kbd> 移动，按住鼠标左键瞄准射击，松开停火。按 <kbd>Q</kbd> 切换装备。</p>
+    <h3>1P · 单人或双人</h3><p><kbd>WASD</kbd> 移动，按住鼠标左键瞄准射击，松开停火。按 <kbd>Q</kbd> 切换装备，单人还可用数字键 1 至 4。</p>
     <h3>2P · 同一台电脑</h3><p>方向键移动，<kbd>IJKL</kbd> 控制射击方向，按 <kbd>M</kbd> 切换装备。按 <kbd>Esc</kbd> 暂停或继续。</p>
   </section>
   <section id="mobile" hidden>
     <h3>横屏游玩</h3><p>左侧摇杆移动，拖动右侧摇杆瞄准射击，松开停火。点武器名换装，点右上角暂停。</p>
     <h3>双人同屏</h3><p>两个人共用一块屏幕。1P 使用左半屏的两个摇杆，2P 使用右半屏的两个摇杆，建议用平板。</p>
   </section>
-  <p class="tip">拾取同款装备可升到 5 级。每波结束后选一次强化，队友倒下时靠近就能救援。</p>
+  <p class="tip">击败第 3 只僵尸掉落冲锋枪，第 10 只掉落激光枪。靠近拾取，同款装备可升到 5 级。队友倒下时靠近就能救援。</p>
 </dialog>
 <dialog id="lightbox" aria-labelledby="caption">
   <div class="dialog-head"><h2 id="caption">游戏实况</h2><button class="close" aria-label="关闭"><svg><use href="#close"/></svg></button></div>

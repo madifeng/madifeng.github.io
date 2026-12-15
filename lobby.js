@@ -67,3 +67,24 @@ byId('invite').onclick=async()=>{
     input.select()
   }
 }
+
+const mapButtons = [...document.querySelectorAll('[data-map]')]
+function showMap(name){
+  const id=name==='roof'?'roof':'street'
+  for(const button of mapButtons)button.setAttribute('aria-pressed',String(button.dataset.map===id))
+  for(const link of document.querySelectorAll('.actions a')){
+    const u=new URL(link.href)
+    u.searchParams.set('map',id)
+    link.href=u.href
+  }
+}
+function restoreMap(){
+  try {showMap(localStorage.getItem('zmap'))} catch {showMap('street')}
+}
+mapButtons.forEach(button=>button.onclick=()=>{
+  showMap(button.dataset.map)
+  try{localStorage.setItem('zmap',button.dataset.map)}catch{}
+})
+restoreMap()
+addEventListener('pageshow',restoreMap)
+addEventListener('storage',e=>{if(e.key==='zmap')restoreMap()})
