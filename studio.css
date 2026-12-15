@@ -1,0 +1,42 @@
+/* Shared masthead and workshop entry */
+body{min-height:100vh;display:flex;flex-direction:column}
+body>main{flex:1 0 auto;width:100%}
+.top{gap:clamp(22px,4vw,58px)}
+.brand strong{color:#fff8e1;font-weight:950}
+.brand span{font:850 18px/1 system-ui;letter-spacing:-.4px;color:var(--gold)}
+.studio-tabs{align-self:stretch;margin-right:auto;gap:27px}
+.studio-tabs a{position:relative;display:flex;align-items:center;height:100%;font-size:15px;font-weight:650;color:#afbed6}
+.studio-tabs a:hover,.studio-tabs a[aria-current]{color:#ffda82}
+.studio-tabs a[aria-current]:after{content:"";height:3px;background:var(--gold);border-radius:4px 4px 0 0;width:100%;position:absolute;bottom:-1px;left:0}
+.top .profile{font:650 14px/1.45 system-ui;color:#c4cee0}
+.top .profile:hover{color:var(--gold)}
+.mods-link{isolation:isolate;position:relative;display:flex;align-items:center;gap:20px;min-height:138px;overflow:hidden;border-radius:16px;padding:23px 4%;background:#111b31;border:1px solid #304055;margin-bottom:40px}
+.mods-link:after{content:"";position:absolute;z-index:-1;inset:0;background:linear-gradient(90deg,#111b31 33%,#111b3100 74%),url(mods/workbench.png) right 57% / auto 148% no-repeat;image-rendering:pixelated}
+.mods-link strong,.mods-link small{display:block}
+.mods-link strong{color:#fff4d9;font-size:24px;letter-spacing:.01em}
+.mods-link small{color:#c3d0e4;font-size:15px;margin-top:6px}
+.mods-link strong span{color:var(--gold);margin-left:8px}
+.mods-link:hover{border-color:#72dbc9;transform:translateY(-2px)}
+.gallery{margin-bottom:32px}
+@media(max-width:790px){
+ .top{height:auto;min-height:0;display:grid;grid-template-columns:1fr auto;grid-template-rows:58px 42px;gap:0}
+ .top .brand{justify-self:start;width:fit-content}
+ .top .brand span{font-size:16px}
+ .studio-tabs{grid-column:1/-1;grid-row:2;gap:28px;align-self:stretch}
+ .studio-tabs a{font-size:14px}
+ .top nav[aria-label="游戏工具"]{gap:14px}
+ .top .profile{font-size:13px}
+ .mods-link:after{background:linear-gradient(90deg,#111b31 15%,#111b3144 76%),url(mods/workbench.png) right center / auto 120% no-repeat}
+ .mods-link small{max-width:46vw}
+}
+@media(max-width:600px){
+ .mods-link{padding:20px 5%;min-height:118px;margin-bottom:26px}
+ .mods-link:after{background:linear-gradient(90deg,#111b31 27%,#111b3199 47%,#111b3111 82%),url(mods/workbench.png) right center / auto 100% no-repeat}
+ .mods-link strong{font-size:20px}
+ .mods-link small{font-size:13px;line-height:1.55;max-width:41vw}
+}
+@media(max-width:380px){
+ .top nav[aria-label="游戏工具"]{gap:10px}
+ .top nav[aria-label="游戏工具"] button svg{display:none}
+ .top .brand{gap:5px}
+}

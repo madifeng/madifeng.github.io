@@ -1,0 +1,1 @@
+window.MDF_MODS = [];
