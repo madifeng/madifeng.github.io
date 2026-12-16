@@ -4,7 +4,7 @@ window.MDF_MODS = [
     "title": "GreenHell Assistant",
     "game": "Green Hell",
     "type": "生存辅助",
-    "summary": "小地图用红点提示危险动物、蓝菱形标记队友，另有独立的地标和剧情图层。Windows 测试版，游戏内效果待实测。",
+    "summary": "小地图用红点提示危险动物、蓝菱形标记队友，另有独立的地标和剧情图层。Windows 测试版，已在 Build 21698250 实机加载显示界面，其余功能待实测。",
     "install": [
       "先备份存档。Steam 库中右键 Green Hell，选择管理 → 浏览本地文件，找到 GH.exe。",
       "首次安装请将官方 BepInEx_win_x64_5.4.23.2.zip 解压到 GH.exe 同级，启动到主菜单后退出。已有可用的 BepInEx 5 x64 可跳过。",
@@ -22,6 +22,20 @@ window.MDF_MODS = [
       "files/greenhell-assistant/greenhell-assistant-587c8af34de3741e.jpg"
     ],
     "versions": [
+      {
+        "version": "0.3.1",
+        "date": "2026-12-16",
+        "compatibility": "Windows x64 · Steam 普通版 Build 21698250 · 已实机加载",
+        "changes": [
+          "修复在 Build 21698250 游戏内无法实例化的问题：原 DLL 依赖 netstandard 2.0，改为使用游戏自带的 mscorlib / System.Core，实测插件可正常加载并显示 F8 面板与小地图。",
+          "修复按 F8 后鼠标点不到面板选项：原反射调用误命中 ShowCursor(Vector2, TYPE) 重载，光标被游戏隐藏；现提高插件脚本执行顺序，面板打开期间保持光标可见并解锁。",
+          "常驻小地图从右下角上移到屏幕右侧中段，不再遮挡原生“攻击/阻挡/冲刺/跳跃”提示和右下角圆形图标。",
+          "退出游戏后替换原 BepInEx/plugins/GreenHellAssistant/GreenHellAssistant.dll 即可，原有设置和标点继续使用。"
+        ],
+        "download": "files/greenhell-assistant/greenhell-assistant-87f9e100450af25e.zip",
+        "size": 60615,
+        "sha256": "87f9e100450af25ef95ee2d315779134c61684b0abb672eae8c09fafabca55fb"
+      },
       {
         "version": "0.3.0",
         "date": "2026-12-16",
