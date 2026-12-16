@@ -4,7 +4,7 @@ window.MDF_MODS = [
     "title": "GreenHell Assistant",
     "game": "Green Hell",
     "type": "生存辅助",
-    "summary": "右下角小地图常显朝向和物资，关图后跟着金色标记回营地。Windows 测试版已完成离线检查，游戏内效果待验证。",
+    "summary": "小地图用红点提示危险动物、蓝菱形标记队友，另有独立的地标和剧情图层。Windows 测试版，游戏内效果待实测。",
     "install": [
       "先备份存档。Steam 库中右键 Green Hell，选择管理 → 浏览本地文件，找到 GH.exe。",
       "首次安装请将官方 BepInEx_win_x64_5.4.23.2.zip 解压到 GH.exe 同级，启动到主菜单后退出。已有可用的 BepInEx 5 x64 可跳过。",
@@ -15,12 +15,26 @@ window.MDF_MODS = [
       "Steam《绿色地狱》Windows 64 位普通版，暂不支持 VR。",
       "需另装 BepInEx 5 x64（Mono）。官方版本见 https://github.com/BepInEx/BepInEx/releases/tag/v5.4.23.2"
     ],
-    "description": "F6 选择要找的物资。F7 点地图、记营地或输入 W 和 S，原版 M 地图保留。白色箭头表示朝向，金线指向目标，绿色是已选物资。F8 调小地图大小、范围和透明度，也能查配方、缺料和营养，F9 控制整个助手。另有搬运、负重、保鲜、合成、画面调节、死亡标记、队友距离和手动标点码。图片为交互示意。",
+    "description": "F6 选择要找的物资，绿色小方块只标所选。F7 → 图层可以筛选动物，查找地标和剧情地点，也能直接在助手地图上标记营地、水源、洞穴和事件。白箭头表示朝向，金线指向目的地。F8 调整小地图、查看生存建议和营地功能，F9 开关整个助手。原版 M 地图保留。配图使用模拟数据。动物仅限已加载且能识别的个体，地点取攻略坐标格中心，无法判断事件进度。",
     "images": [
-      "files/greenhell-assistant/greenhell-assistant-c2e2fd2f3681b2c5.jpg",
-      "files/greenhell-assistant/greenhell-assistant-ce362135b6f8848d.jpg"
+      "files/greenhell-assistant/greenhell-assistant-8f0cc0620682d09c.jpg",
+      "files/greenhell-assistant/greenhell-assistant-fb108e5c3b666de9.png",
+      "files/greenhell-assistant/greenhell-assistant-587c8af34de3741e.jpg"
     ],
     "versions": [
+      {
+        "version": "0.3.0",
+        "date": "2026-12-16",
+        "compatibility": "目标为 Windows x64 · Steam 普通版 Build 21698250 · 待实测",
+        "changes": [
+          "小地图和 F7 共用标记。危险动物用红点，普通动物用橙圈，队友用较大的浅蓝菱形，上次死亡用白叉。可按 10 组动物分别筛选。",
+          "增加 8 个地标和 4 个剧情或传说参考地点。普通动物和两个攻略图层默认关闭。F7 可手动标记事件、地标与洞穴。",
+          "退出游戏后替换原有 DLL，保留设置和标点。请先使用单人测试存档。"
+        ],
+        "download": "files/greenhell-assistant/greenhell-assistant-7b0369390c086749.zip",
+        "size": 60184,
+        "sha256": "7b0369390c08674936c173673356c9f3e6d83c7dee8ed3376cd752e17cef737f"
+      },
       {
         "version": "0.2.1",
         "date": "2026-12-16",
