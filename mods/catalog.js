@@ -15,12 +15,24 @@ window.MDF_MODS = [
       "Steam《绿色地狱》Windows 64 位普通版，暂不支持 VR。",
       "需另装 BepInEx 5 x64（Mono）。官方版本见 https://github.com/BepInEx/BepInEx/releases/tag/v5.4.23.2"
     ],
-    "description": "F6 选择要找的物资。F7 点地图、记营地或输入 W 和 S，原版 M 地图保留。白色指向镜头，金色指向目标，绿色是已选物资。F8 调小地图大小、范围和透明度，也能查配方、缺料和营养，F9 控制整个助手。另有搬运、负重、保鲜、合成、画面调节、死亡标记、队友距离和手动标点码。图片为交互示意。",
+    "description": "F6 选择要找的物资。F7 点地图、记营地或输入 W 和 S，原版 M 地图保留。白色箭头表示朝向，金线指向目标，绿色是已选物资。F8 调小地图大小、范围和透明度，也能查配方、缺料和营养，F9 控制整个助手。另有搬运、负重、保鲜、合成、画面调节、死亡标记、队友距离和手动标点码。图片为交互示意。",
     "images": [
-      "files/greenhell-assistant/greenhell-assistant-75bbce302ea6043b.jpg",
-      "files/greenhell-assistant/greenhell-assistant-76c8b7d03a780b67.jpg"
+      "files/greenhell-assistant/greenhell-assistant-c2e2fd2f3681b2c5.jpg",
+      "files/greenhell-assistant/greenhell-assistant-ce362135b6f8848d.jpg"
     ],
     "versions": [
+      {
+        "version": "0.2.1",
+        "date": "2026-12-16",
+        "compatibility": "目标为 Windows x64 · Steam 普通版 Build 21698250 · 待实测",
+        "changes": [
+          "移除小地图上向前延伸的白色虚线。白色箭头表示朝向，金色引导线和边缘标记指向目标。物资点和按键保持不变。",
+          "升级时退出游戏，替换原目录的 GreenHellAssistant.dll，已有标点和设置可继续使用。"
+        ],
+        "download": "files/greenhell-assistant/greenhell-assistant-9ec5c5fae8d5a2e3.zip",
+        "size": 52369,
+        "sha256": "9ec5c5fae8d5a2e31faba09686c046306991cc61c38f9e34ba30f3d1caf0b17f"
+      },
       {
         "version": "0.2.0",
         "date": "2026-12-16",
