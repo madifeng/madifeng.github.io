@@ -4,7 +4,7 @@ window.MDF_MODS = [
     "title": "GreenHell Assistant",
     "game": "Green Hell",
     "type": "生存辅助",
-    "summary": "按需高亮物资、标点导航、查看异常状态和营养缺口。Windows 测试版已通过离线检查，尚未实机验证。",
+    "summary": "右下角小地图常显朝向和物资，关图后跟着金色标记回营地。Windows 测试版已完成离线检查，游戏内效果待验证。",
     "install": [
       "先备份存档。Steam 库中右键 Green Hell，选择管理 → 浏览本地文件，找到 GH.exe。",
       "首次安装请将官方 BepInEx_win_x64_5.4.23.2.zip 解压到 GH.exe 同级，启动到主菜单后退出。已有可用的 BepInEx 5 x64 可跳过。",
@@ -15,11 +15,26 @@ window.MDF_MODS = [
       "Steam《绿色地狱》Windows 64 位普通版，暂不支持 VR。",
       "需另装 BepInEx 5 x64（Mono）。官方版本见 https://github.com/BepInEx/BepInEx/releases/tag/v5.4.23.2"
     ],
-    "description": "F6 分类寻找，F7 打开地图，F8 设置各项功能，F9 统一开关。可单独开启背包负重、食物保鲜、统一搬运倍率、一刀伐木、基础合成、建筑摆放、死亡保留背包和光照调节。联机提供队友距离和手动标点码。地图展示已加载的物资，支持自备底图和 Steam 攻略入口。封面为功能示意。",
+    "description": "F6 选择要找的物资。F7 点地图、记营地或输入 W 和 S，原版 M 地图保留。白色指向镜头，金色指向目标，绿色是已选物资。F8 调小地图大小、范围和透明度，也能查配方、缺料和营养，F9 控制整个助手。另有搬运、负重、保鲜、合成、画面调节、死亡标记、队友距离和手动标点码。图片为交互示意。",
     "images": [
-      "files/greenhell-assistant/greenhell-assistant-d412e89452456652.jpg"
+      "files/greenhell-assistant/greenhell-assistant-75bbce302ea6043b.jpg",
+      "files/greenhell-assistant/greenhell-assistant-76c8b7d03a780b67.jpg"
     ],
     "versions": [
+      {
+        "version": "0.2.0",
+        "date": "2026-12-16",
+        "compatibility": "目标为 Windows x64 · Steam 普通版 Build 21698250 · 待实测",
+        "changes": [
+          "常驻小地图可独立关闭。导航支持记下营地、返回营地、W/S 坐标格定位、掉头提示和到达后自动收起。只显示直线方向。",
+          "新增自动整理、F10 同类入箱、蓝图缺料、附近仓库取材和直接拆除全返。手持重物可导航到货架。",
+          "探索时异常只显示一行。配方和营养建议移至 F8 生存页。侧边按键提示可折叠和关闭。",
+          "旧版用户退出游戏后只替换原目录的 DLL。请先备份，用单人新档验证接口，详情见包内说明。"
+        ],
+        "download": "files/greenhell-assistant/greenhell-assistant-7e4f18c1918cbdf8.zip",
+        "size": 52400,
+        "sha256": "7e4f18c1918cbdf8d5f246e1361e378b222d86557ae27b6929d9557dd21c36a9"
+      },
       {
         "version": "0.1.0",
         "date": "2026-12-16",
