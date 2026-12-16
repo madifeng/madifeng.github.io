@@ -1,0 +1,13 @@
+**/bin/
+**/obj/
+ref/
+packages/
+tools/
+.vs/
+.idea/
+*.user
+*.suo
+*.dll
+*.pdb
+*.zip
+.DS_Store

@@ -4,7 +4,7 @@ window.MDF_MODS = [
     "title": "GreenHell Assistant",
     "game": "Green Hell",
     "type": "生存辅助",
-    "summary": "小地图用红点提示危险动物、蓝菱形标记队友，另有独立的地标和剧情图层。Windows 测试版，已在 Build 21698250 实机加载显示界面，其余功能待实测。",
+    "summary": "右侧小地图用红点提示危险动物、蓝菱形标记队友，可切换地标和剧情图层。0.3.2 合并了 0.3.1 的 Windows 修复并公开源码。",
     "install": [
       "先备份存档。Steam 库中右键 Green Hell，选择管理 → 浏览本地文件，找到 GH.exe。",
       "首次安装请将官方 BepInEx_win_x64_5.4.23.2.zip 解压到 GH.exe 同级，启动到主菜单后退出。已有可用的 BepInEx 5 x64 可跳过。",
@@ -16,12 +16,26 @@ window.MDF_MODS = [
       "需另装 BepInEx 5 x64（Mono）。官方版本见 https://github.com/BepInEx/BepInEx/releases/tag/v5.4.23.2"
     ],
     "description": "F6 选择要找的物资，绿色小方块只标所选。F7 → 图层可以筛选动物，查找地标和剧情地点，也能直接在助手地图上标记营地、水源、洞穴和事件。白箭头表示朝向，金线指向目的地。F8 调整小地图、查看生存建议和营地功能，F9 开关整个助手。原版 M 地图保留。配图使用模拟数据。动物仅限已加载且能识别的个体，地点取攻略坐标格中心，无法判断事件进度。",
+    "source": "https://github.com/madifeng/madifeng.github.io/tree/main/mods/source/greenhell-assistant",
     "images": [
-      "files/greenhell-assistant/greenhell-assistant-8f0cc0620682d09c.jpg",
-      "files/greenhell-assistant/greenhell-assistant-fb108e5c3b666de9.png",
-      "files/greenhell-assistant/greenhell-assistant-587c8af34de3741e.jpg"
+      "files/greenhell-assistant/greenhell-assistant-5afc5c40dd83d1e6.jpg",
+      "files/greenhell-assistant/greenhell-assistant-e65d5b15b9a95a61.png",
+      "files/greenhell-assistant/greenhell-assistant-06e37898fa4792bb.jpg"
     ],
     "versions": [
+      {
+        "version": "0.3.2",
+        "date": "2026-12-16",
+        "compatibility": "Windows x64 · Steam 普通版 Build 21698250 · 0.3.2 已离线验证，0.3.1 已实机测试",
+        "changes": [
+          "合并 0.3.1 的 Windows 运行库适配和光标控制，小地图保留在屏幕右侧中段，避开原生提示。",
+          "公开 C# 插件源码、构建工具和离线测试。0.3.2 的 296 个方法与 0.3.1 对照，除版本文字外指令一致。",
+          "已有 0.3.1 可继续使用。升级前请退出游戏，只替换原插件 DLL，原有设置和标点可保留。"
+        ],
+        "download": "files/greenhell-assistant/greenhell-assistant-e80bb8abe730e456.zip",
+        "size": 60250,
+        "sha256": "e80bb8abe730e456b4e6ebfd6f2322e0cbc949d9ac83a6a56bbf93acf271cf51"
+      },
       {
         "version": "0.3.1",
         "date": "2026-12-16",

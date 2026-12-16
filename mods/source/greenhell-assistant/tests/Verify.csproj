@@ -1,0 +1,4 @@
+<Project Sdk="Microsoft.NET.Sdk">
+ <PropertyGroup><TargetFramework>net10.0</TargetFramework><OutputType>Exe</OutputType><NuGetAudit>false</NuGetAudit></PropertyGroup>
+ <ItemGroup><Compile Include="../src/Rules.cs" Link="Rules.cs"/><Compile Include="../src/Engine.cs" Link="Engine.cs"/><Compile Include="../src/Stock.cs" Link="Stock.cs"/><Compile Include="../src/Navigation.cs" Link="Navigation.cs"/><Compile Include="../src/Markers.cs" Link="Markers.cs"/></ItemGroup>
+</Project>

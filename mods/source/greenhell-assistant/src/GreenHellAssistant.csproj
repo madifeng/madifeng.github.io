@@ -1,0 +1,22 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>netstandard2.0</TargetFramework>
+    <LangVersion>latest</LangVersion>
+    <Version>0.3.2</Version>
+    <Product>GreenHell Assistant</Product>
+    <Authors>madifeng</Authors>
+    <DebugType>none</DebugType>
+    <Deterministic>true</Deterministic>
+    <IncludeSourceRevisionInInformationalVersion>false</IncludeSourceRevisionInInformationalVersion>
+    <NuGetAudit>false</NuGetAudit>
+    <UnityLib Condition="'$(UnityLib)'==''">$(MSBuildProjectDirectory)/../ref/unity</UnityLib>
+    <BepLib Condition="'$(BepLib)'==''">$(MSBuildProjectDirectory)/../ref/bep</BepLib>
+  </PropertyGroup>
+  <ItemGroup>
+    <Reference Include="$(BepLib)/BepInEx.dll;$(BepLib)/0Harmony.dll" Private="false" />
+    <Reference Include="$(UnityLib)/UnityEngine.dll;$(UnityLib)/UnityEngine.CoreModule.dll;$(UnityLib)/UnityEngine.IMGUIModule.dll;$(UnityLib)/UnityEngine.PhysicsModule.dll;$(UnityLib)/UnityEngine.TextRenderingModule.dll;$(UnityLib)/UnityEngine.InputLegacyModule.dll;$(UnityLib)/UnityEngine.ImageConversionModule.dll;$(UnityLib)/UnityEngine.TerrainModule.dll" Private="false"/>
+  </ItemGroup>
+  <Target Name="BindUnityMono" AfterTargets="Build" Condition="'$(DesignTimeBuild)' != 'true'">
+    <Exec Command="dotnet run --project &quot;$(MSBuildProjectDirectory)/../build/MonoBuild.csproj&quot; -c $(Configuration) --no-launch-profile -p:BepLib=&quot;$(BepLib)&quot; -- &quot;$(TargetPath)&quot; &quot;$(BepLib)&quot; &quot;$(UnityLib)&quot;" />
+  </Target>
+</Project>
