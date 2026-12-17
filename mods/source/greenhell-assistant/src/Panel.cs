@@ -56,7 +56,7 @@ namespace GreenHellAssistant
             GUILayout.BeginArea(new Rect(box.x+16,box.y+12,box.width-32,box.height-24));
             try{
                 GUILayout.BeginHorizontal();
-                GUILayout.Label("GreenHell Assistant   /   0.3.2",Wrap);
+                GUILayout.Label("GreenHell Assistant   /   0.3.3",Wrap);
                 GUILayout.FlexibleSpace();
                 if(GUILayout.Button("关闭  Esc",GUILayout.Width(92)))Close();
                 GUILayout.EndHorizontal();
@@ -74,8 +74,31 @@ namespace GreenHellAssistant
             }finally{GUILayout.EndArea();}
         }
         void Title(string label){GUI.color=Mint;GUILayout.Label(label,Wrap);GUI.color=Color.white;}
+        void MiniSettings(){
+            if(!On(Feature.Mini))return;
+            int max=Math.Max(100,MiniLimit());
+            GUILayout.BeginHorizontal();
+            GUILayout.Label("小地图大小   "+Math.Min(miniSize.Value,max)+" px",Wrap,GUILayout.Width(184));
+            foreach(int size in new[]{120,184,260,360,480}){
+                if(size>max)continue;
+                GUI.color=miniSize.Value==size?Mint:Color.white;
+                if(GUILayout.Button(size==184?"默认 184":size+"",GUILayout.Height(27)))miniSize.Value=size;
+            }
+            GUI.color=Color.white;
+            if(GUILayout.Button("最大 "+max,GUILayout.Height(27)))miniSize.Value=max;
+            GUILayout.EndHorizontal();
+            GUILayout.BeginHorizontal();
+            int current=Math.Min(max,miniSize.Value);
+            if(GUILayout.Button("−10",GUILayout.Width(56)))miniSize.Value=current=Math.Max(100,current-10);
+            int n=Mathf.RoundToInt(GUILayout.HorizontalSlider(current,100,max,GUILayout.ExpandWidth(true)));
+            if(GUILayout.Button("+10",GUILayout.Width(56)))n=Math.Min(max,current+10);
+            if(n!=current)miniSize.Value=n;
+            GUILayout.EndHorizontal();
+            if(miniSize.Value>max)GUILayout.Label("已保存 "+miniSize.Value+" px。为避开快捷键和原生界面，当前显示 "+max+" px。",Wrap);
+        }
         void Options(){
             GUILayout.Label(string.Join("    ",KeyLabels())+"   ·   联机不会暂停。",Wrap);
+            MiniSettings();
             for(int i=0;i<names.Length;i+=2){
                 GUILayout.BeginHorizontal();
                 for(int j=i;j<Math.Min(i+2,names.Length);j++){
@@ -87,7 +110,6 @@ namespace GreenHellAssistant
                 if(page==0)return;
             }
             if(On(Feature.Mini)){
-                Slide("小地图大小 px",miniSize,120,300);
                 Slide("中心到边缘 m",miniRange,20,200);
                 Slide("底图不透明度 %",miniOpacity,30,100);
                 GUILayout.Label("白箭头为朝向，黄线通往目标。绿方块仅显示 F6 勾选的附近物资，红点提示危险动物，蓝菱形为队友，关闭地图物资图层即可隐藏。",Wrap);
@@ -96,8 +118,16 @@ namespace GreenHellAssistant
             if(On(Feature.Stash))Slide("每种物品至少保留",keepStock,0,20);
             if(GUILayout.Button("营地 · 整理 / 入箱 / 蓝图与取材",GUILayout.Height(32)))Panel(7);
             if(On(Feature.Haul)){
+                int oldMultiplier=multiplier.Value;
                 Slide("搬运统一倍率",multiplier,1,10);
-                GUILayout.Label("原木、长木棍、香蕉叶均按各自原版上限 × "+multiplier.Value+"。请先放下物品再调整，高倍率可能出现堆叠异常。",Wrap);
+                if(oldMultiplier!=multiplier.Value)nextSlow=0;
+                GUILayout.Label("肩扛类物资共用倍率，原本能扛 3 根时可扩至 "+(3*multiplier.Value)+" 根。降低倍率前先放下重物。",Wrap);
+            }
+            if(On(Feature.Materials)){
+                int oldScale=materialScale.Value;
+                Slide("背包材料倍率",materialScale,1,10);
+                if(oldScale!=materialScale.Value)nextSlow=0;
+                GUILayout.Label("树枝、小树枝、竹棍和绳子原位扩容。10 根可扩至 "+(10*materialScale.Value)+" 根。重量、武器位和快捷键保持原样。存档、关闭或降低倍率前请先移出超额材料。",Wrap);
             }
             if(On(Feature.Weight))Slide("负重上限 kg",capacity,50,500);
             if(On(Feature.Find))Slide("视野距离 m",radius,5,100);
@@ -177,11 +207,9 @@ namespace GreenHellAssistant
             Title("接口检测 · 已挂接只表示找到方法，具体效果需实机确认");
             GUILayout.Label("玩家 "+(player?"已读取":"等待存档")+"    摄像机 "+(cam?"就绪":"未读取")+"    自定义地图 "+(mapImage?"已读取":"未加载"),Wrap);
             GUILayout.Label("匹配资源 "+hits.Count+"    已扩展搬运对象 "+extra.Count+"    注册配方 "+(changes.Count/2)+"    队友 "+allies.Count,Wrap);
+            GUILayout.Label(HarvestSummary(),Wrap);
+            RecordControls();
             foreach(string c in checks)GUILayout.Label(c,Wrap);
-            if(GUILayout.Button("复制接口摘要")){
-                GUIUtility.systemCopyBuffer="GreenHell Assistant 0.3.2  Unity "+Application.unityVersion+"\n玩家 "+(player?"可见":"未读取")+"  相机 "+(cam?"正常":"未读取")+"  营养 "+diet.Count+"  队友 "+allies.Count+"  动物 "+wildlife.Count+"  地点 "+sites.Count+"  物资 "+hits.Count+"  配方 "+changes.Count/2+"\n"+string.Join("\n",checks);
-                Flash("已复制接口摘要");
-            }
         }
     }
 }

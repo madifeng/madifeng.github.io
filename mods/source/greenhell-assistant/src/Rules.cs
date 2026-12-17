@@ -8,7 +8,16 @@ namespace GreenHellAssistant
     {
         internal static int Scale(int v) => Math.Max(1,Math.Min(10,v));
         internal static int Capacity(int slots,int factor) => checked((slots+1)*Scale(factor)-1);
-        internal static bool Cargo(string id) => id=="Log" || id=="Long_Stick" || id=="Banana_Leaf";
+        // Known IDs for rack exclusions and tree identification only. Hauling is capability-based.
+        internal static bool PackMaterial(string id)=>Stick(id)||string.Equals(id,"Rope",StringComparison.OrdinalIgnoreCase);
+        internal static bool Cargo(string id) => id=="Log" || id=="Long_Stick" || id=="Banana_Leaf" ||
+            id=="Bamboo_Log" || id=="Bamboo_Long_Stick";
+        internal static bool Stick(string id){
+            switch(id?.Replace("_","").ToLowerInvariant()){
+                case "stick": case "smallstick": case "bamboostick":return true;
+                default:return false;
+            }
+        }
         internal static bool InView(float x,float y,float z,float distance,float limit,bool sight)
             => x>=0 && x<=1 && y>=0 && y<=1 && z>0 && distance<=limit && sight;
         internal static bool Show(bool on, HashSet<string> selected,string key)

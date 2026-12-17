@@ -43,7 +43,7 @@ namespace GreenHellAssistant {
         }
         void MiniMap(){
             if(!On(Feature.Mini))return;
-            float side=Mathf.Min(miniSize.Value,Screen.height*.32f,Screen.width*.31f);
+            float side=Math.Min(miniSize.Value,MiniLimit());
             if(side<85)return;
             var area=new Rect(Screen.width-side-17,Screen.height-side-Screen.height*.26f,side,side);
             var origin=player.transform.position;

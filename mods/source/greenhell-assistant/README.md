@@ -1,10 +1,16 @@
-# GreenHell Assistant 0.3.2
+# GreenHell Assistant 0.3.3
 
 C# source for the [GreenHell Assistant MOD](https://madifeng.github.io/mods/?mod=greenhell-assistant) for Green Hell on Steam, Windows x64. The mod adds a minimap, wildlife filters, navigation, inventory tools and survival hints.
 
+[Changelog](CHANGELOG.md) · [Windows verification](WINDOWS.md)
+
+F8 → Diagnostics can save local session summaries in `BepInEx/config/GreenHellAssistant/Diagnostics`. Automatic summaries are on by default. Turn them off in that panel. The plugin never uploads them. The Game version is Unity’s application version and may differ from the Steam build number.
+
 ## Compatibility
 
-This version merges the local 0.3.0 project with the runtime, cursor and minimap changes recovered from the 0.3.1 Windows plugin. The 0.3.1 release was tested on Steam build 21698250. Version 0.3.2 passed offline checks and still needs its own Windows smoke test. The workshop retains the 0.3.1 download.
+Version 0.3.3 retains the Unity Mono binding and cursor fixes tested in 0.3.1 on Windows (Steam build 21698250). It adds minimap presets and a resolution-dependent size limit, handles native shoulder attachments across materials, expands dedicated stick and rope slots and adjusts damage to eligible trees during a hit. Hauling, backpack materials and felling default to off. F8 diagnostics show observed slot counts and damage adjustments.
+
+This release has passed offline checks only. Its game hooks, save compatibility and multiplayer behavior still need testing in Green Hell on Windows. Use a backed-up single-player save. Put heavy items down and return the backpack to its original capacity before saving, reducing the multiplier, disabling the mod or reverting to an earlier version.
 
 - [src](src) contains the plugin and the C# project.
 - [build](build) contains the build step that binds framework types to Unity Mono.

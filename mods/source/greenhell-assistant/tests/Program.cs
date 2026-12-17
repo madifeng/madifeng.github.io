@@ -19,7 +19,7 @@ internal partial class Verify {
         n++;
     }
     static void Main(string[] args) {
-        TestMarkers(); TestNav();
+        TestHarvest(); TestMarkers(); TestNav();
         if(args.Length>1)ExportSymbols(args[1]); TestGuide(); TestCamp();
         var known=Rules.Items.Count;
         Check(known>=45&&Rules.Groups.Length==8,"catalog");
@@ -33,8 +33,8 @@ internal partial class Verify {
         Check(Rules.InView(.5f,0,1,35,35,true),"screen");
         Check(!Rules.InView(-.01f,.5f,1,1,35,true)&&!Rules.InView(.1f,1.1f,1,1,35,true),"offscreen");
         Check(!Rules.InView(.5f,.5f,-1,1,35,true)&&!Rules.InView(.5f,.5f,1,36,35,true)&&!Rules.InView(.5f,.5f,1,5,35,false),"depth/range/occlusion");
-        foreach(string item in new[]{"Long_Stick","Log","Banana_Leaf"})Check(Rules.Cargo(item),"cargo "+item);
-        Check(!Rules.Cargo("Stick")&&!Rules.Cargo("Palm_Leaf")&&!Rules.Cargo("Bamboo_Log"),"exclude");
+        foreach(string item in new[]{"Long_Stick","Log","Banana_Leaf","Bamboo_Log","Bamboo_Long_Stick"})Check(Rules.Cargo(item),"cargo "+item);
+        Check(!Rules.Cargo("Stick")&&!Rules.Cargo("Palm_Leaf")&&!Rules.Cargo("Bamboo_Spear"),"exclude");
         foreach(int slots in new[]{2,4,5}) for(int i=1;i<=10;i++){
             int goal=Rules.Capacity(slots,i);
             Check(goal+1==(slots+1)*i&&goal==Rules.Capacity(slots,i),"scale "+slots+" x "+i);
@@ -68,7 +68,7 @@ internal partial class Verify {
         Check(pe.HasMetadata&&(pe.PEHeaders.CorHeader.Flags&CorFlags.ILOnly)!=0,"IL");
         var md=pe.GetMetadataReader();
         var asm=md.GetAssemblyDefinition();
-        Check(md.GetString(asm.Name)=="GreenHellAssistant"&&asm.Version.ToString()=="0.3.2.0","identity");
+        Check(md.GetString(asm.Name)=="GreenHellAssistant"&&asm.Version.ToString()=="0.3.3.0","identity");
         var refs=md.AssemblyReferences.Select(r=>md.GetString(md.GetAssemblyReference(r).Name)).ToArray();
         Check(new[]{"BepInEx","0Harmony","UnityEngine.CoreModule","UnityEngine.IMGUIModule"}.All(refs.Contains)&&!refs.Contains("Assembly-CSharp"),"references");
         Check(!refs.Contains("netstandard") && refs.Contains("mscorlib") && refs.Contains("System.Core"),"Windows Mono references");
@@ -90,7 +90,7 @@ internal partial class Verify {
         var blob=md.GetBlobReader(order.Value);
         Check(blob.ReadUInt16()==1 && blob.ReadInt32()==30000,"cursor execution order");
         var methods=pl.GetMethods().Select(r=>md.GetString(md.GetMethodDefinition(r).Name)).ToArray();
-        foreach(string m in "Awake Update LateUpdate OnGUI OnDestroy Tree TreeDone Expand CheckFresh Relax MarkDeath ApplyRecipes KeepBag Scan Team Health Atlas Finder Care Overlay Weight Restore MiniMap MinimapScan Travel RouteRow SetGrid CampPage RegisterCamp StashItems Fetch SortPack RegisterRefund RefundRolls SmallHud MapSites ScanFauna DrawMark ShowLayers".Split(" "))Check(methods.Contains(m),"method "+m);
+        foreach(string m in "Awake Update LateUpdate OnGUI OnDestroy Tree TreeDone RegisterHarvest Expand MiniSettings SaveDiagnostic InspectContracts ScanMaterials Resize GrowRow CheckFresh Relax MarkDeath ApplyRecipes KeepBag Scan Team Health Atlas Finder Care Overlay Weight Restore MiniMap MinimapScan Travel RouteRow SetGrid CampPage RegisterCamp StashItems Fetch SortPack RegisterRefund RefundRolls SmallHud MapSites ScanFauna DrawMark ShowLayers".Split(" "))Check(methods.Contains(m),"method "+m);
         Console.WriteLine($"PASS {n} offline assertions | {known} preset resources / {Rules.Groups.Length} groups | {Rules.Advice.Count} game hints | {Rules.Recipes.Length} recipes | GreenHellAssistant {asm.Version}");
         Console.WriteLine("C# rules, mock field changes and PE metadata only. No running Unity, Steam or multiplayer session.");
     }

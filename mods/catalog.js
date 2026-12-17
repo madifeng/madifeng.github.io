@@ -4,12 +4,12 @@ window.MDF_MODS = [
     "title": "GreenHell Assistant",
     "game": "Green Hell",
     "type": "生存辅助",
-    "summary": "右侧小地图用红点提示危险动物、蓝菱形标记队友，可切换地标和剧情图层。0.3.2 合并了 0.3.1 的 Windows 修复并公开源码。",
+    "summary": "小地图自由调节大小，肩扛物资和背包材料分别设置倍率。更新一刀伐木，支持保存本地诊断摘要。0.3.3 待 Windows 实测。",
     "install": [
       "先备份存档。Steam 库中右键 Green Hell，选择管理 → 浏览本地文件，找到 GH.exe。",
       "首次安装请将官方 BepInEx_win_x64_5.4.23.2.zip 解压到 GH.exe 同级，启动到主菜单后退出。已有可用的 BepInEx 5 x64 可跳过。",
       "把本包里的 BepInEx 文件夹合并到同一目录，确认插件在 BepInEx/plugins/GreenHellAssistant/GreenHellAssistant.dll。",
-      "先在单人测试存档按 F8 → 诊断确认接口。改变玩法的功能默认关闭。联机前请与队友确认，卸载时退出游戏后移走插件目录。"
+      "升级时退出游戏，只替换原插件 DLL。在单人测试档按 F8 → 功能开启需要的增强。额外格位的存档兼容性待验证。存档、降倍率、关闭或卸载前放下重物，将超额材料移出背包。"
     ],
     "dependencies": [
       "Steam《绿色地狱》Windows 64 位普通版，暂不支持 VR。",
@@ -18,11 +18,26 @@ window.MDF_MODS = [
     "description": "F6 选择要找的物资，绿色小方块只标所选。F7 → 图层可以筛选动物，查找地标和剧情地点，也能直接在助手地图上标记营地、水源、洞穴和事件。白箭头表示朝向，金线指向目的地。F8 调整小地图、查看生存建议和营地功能，F9 开关整个助手。原版 M 地图保留。配图使用模拟数据。动物仅限已加载且能识别的个体，地点取攻略坐标格中心，无法判断事件进度。",
     "source": "https://github.com/madifeng/madifeng.github.io/tree/main/mods/source/greenhell-assistant",
     "images": [
-      "files/greenhell-assistant/greenhell-assistant-5afc5c40dd83d1e6.jpg",
-      "files/greenhell-assistant/greenhell-assistant-e65d5b15b9a95a61.png",
+      "files/greenhell-assistant/greenhell-assistant-90adbb3dbcc4898d.jpg",
+      "files/greenhell-assistant/greenhell-assistant-e46c7698724ac650.png",
       "files/greenhell-assistant/greenhell-assistant-06e37898fa4792bb.jpg"
     ],
     "versions": [
+      {
+        "version": "0.3.3",
+        "date": "2026-12-17",
+        "compatibility": "Windows x64 · Steam 普通版 Build 21698250 · 0.3.3 已离线验证，待 Windows 实测",
+        "changes": [
+          "调整小地图大小 · F8 → 功能顶部，或 F7 → 图层。开启常驻小地图后，用预设、滑块或 ±10 调到 100～480 像素。默认 184，上限随屏幕空间调整。",
+          "扩展肩扛物资 · F8 → 功能 → 搬运增强。开启后调 1～10 倍，放下重物再拾取。适用于使用原生重物挂接接口的各类物资，包括竹材。",
+          "增加树枝和绳子容量 · F8 → 功能 → 背包材料扩容。开启后单独调 1～10 倍，默认 2 倍。满格先取出一件再试。背包负重只调公斤数，武器位和原版快捷键不变。",
+          "调整一刀伐木 · F8 → 功能 → 一刀伐木。开启后用斧头砍可伐树木。到 F8 → 诊断查看伤害调整次数，实际倒树效果待实测。",
+          "保存本地调试摘要 · F8 → 诊断。查看肩扛和背包格位变化。默认自动记录，可关闭，也可点“保存本次摘要”。文件仅存本机。"
+        ],
+        "download": "files/greenhell-assistant/greenhell-assistant-19f700c870c20791.zip",
+        "size": 69070,
+        "sha256": "19f700c870c2079152d263820bde887541fe1e11fb5781cf7f7b3d6be1eb5e4a"
+      },
       {
         "version": "0.3.2",
         "date": "2026-12-16",

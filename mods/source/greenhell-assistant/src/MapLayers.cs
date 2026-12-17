@@ -88,6 +88,7 @@ namespace GreenHellAssistant {
             siteMessage="已定位 "+sites.Count+" / "+Markers.Places.Count(a=>On(a.Story?Feature.Story:Feature.Sites))+" 个参考地点";
         }
         void ShowLayers(){
+            MiniSettings();
             Title("地图图例    /    小地图和 F7 共用");
             for(int i=0;i<Markers.Labels.Length;i+=3){
                 GUILayout.BeginHorizontal();

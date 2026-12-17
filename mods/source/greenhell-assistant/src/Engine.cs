@@ -30,6 +30,13 @@ namespace GreenHellAssistant
             }
             return members[signature]=found;
         }
+        internal static string Describe(string type,string key){
+            string Kind(Type t)=>t.IsGenericType?t.Name.Split('`')[0]+"<"+string.Join(",",t.GetGenericArguments().Select(a=>a.Name))+">":t.Name;
+            var info=Find(T(type),key);
+            if(info is FieldInfo f)return "字段 "+Kind(f.FieldType);
+            if(info is PropertyInfo p)return "属性 "+Kind(p.PropertyType)+(p.CanWrite?" 可写":" 只读");
+            return "未匹配";
+        }
         internal static MethodInfo Method(string type,string key,int argc)=>(MethodInfo)Find(T(type),key,argc);
         internal static bool Has(string type,string field)=>Find(T(type),field)!=null;
         internal static object Read(object source,string key)

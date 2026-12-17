@@ -1,0 +1,270 @@
+using System;
+using System.Collections;
+using System.Collections.Generic;
+using System.Linq;
+using System.Reflection;
+using HarmonyLib;
+using UnityEngine;
+
+namespace GreenHellAssistant {
+    public sealed partial class Plugin {
+        int fellHits;
+        string lastFell="尚未命中可伐树木",lastLoad="尚未拿起适用重物";
+        bool resizing;
+        readonly Dictionary<int,Extension> extra=new Dictionary<int,Extension>();
+        readonly List<Row> rows=new List<Row>();
+        class Extension {
+            internal Component Owner,Root;
+            internal IList Slots;
+            internal string Field,Kind;
+            internal int Original,Counter;
+            internal bool Shoulder,AsObject;
+            internal readonly List<Transform> Added=new List<Transform>();
+            internal object Value(Transform t)=>AsObject?(object)t.gameObject:t;
+        }
+        class Row {
+            internal Component Owner;internal IList Slots;internal string Kind;internal int Original;
+            internal readonly List<Component> Added=new List<Component>();
+        }
+        void RegisterHarvest(){
+            // Select by the first declared argument, never by parameter count alone.
+            void Patch(string type,string method,string argument,string prefix,string after=null,bool final=false){
+                var owner=Game.T(type);var arg=argument==null?null:argument=="System.String"?typeof(string):Game.T(argument);
+                var candidates=owner?.GetMethods(BindingFlags.Public|BindingFlags.NonPublic|BindingFlags.Instance|BindingFlags.DeclaredOnly)
+                    .Where(m=>m.Name==method&&!m.IsAbstract&&!m.ContainsGenericParameters&&
+                      (argument==null?m.GetParameters().Length==0:arg!=null&&m.GetParameters().Length>=1&&m.GetParameters()[0].ParameterType==arg)).ToArray();
+                if(candidates==null||candidates.Length==0){checks.Add(type+"."+method+" 未匹配");return;}
+                HarmonyMethod H(string n)=>n==null?null:new HarmonyMethod(typeof(Plugin).GetMethod(n,BindingFlags.NonPublic|BindingFlags.Static));
+                foreach(var m in candidates){
+                    try{
+                        harmony.Patch(m,prefix:H(prefix),postfix:final?null:H(after),finalizer:final?H(after):null);
+                        checks.Add(type+"."+method+"("+string.Join(",",m.GetParameters().Select(p=>p.ParameterType.Name))+") 已挂接");
+                    }catch(Exception e){checks.Add(type+"."+method+" "+e.GetType().Name);}
+                }
+            }
+            Patch("Item","TakeDamage","DamageInfo",nameof(Tree),nameof(TreeDone),true);
+            Patch("DestroyableObject","TakeDamage","DamageInfo",nameof(Tree),nameof(TreeDone),true);
+            if(Game.T("DestroyableFallingObject")?.GetMethods().Any(m=>m.Name=="TakeDamage"&&m.DeclaringType==Game.T("DestroyableFallingObject"))==true)
+                Patch("DestroyableFallingObject","TakeDamage","DamageInfo",nameof(Tree),nameof(TreeDone),true);
+            Patch("HeavyObject","CanAttach",null,nameof(Expand));
+            Patch("HeavyObject","FindFreeSlot",null,nameof(Expand));
+            Patch("HeavyObject","AttachHeavyObject","HeavyObject",nameof(Expand));
+            Patch("InventoryBackpack","FindFreeSlot","Item",nameof(BeforeSearch));
+            Patch("InventoryBackpack","Start",null,null,nameof(AfterBackpack));
+            Patch("InventoryBackpack","GetSlotByName","System.String",nameof(BeforeLoad));
+        }
+        static void Tree(object __instance,object __0,out TreeHit __state){
+            __state=null;
+            if(!Enabled(Feature.Fell)||__0==null)return;
+            try{
+                __state=TreeHit.Begin(__instance,__0);
+                if(__state!=null){
+                    Active.fellHits++;
+                    Active.lastFell=SessionRecord.Token(Game.ItemName(Game.Read(__instance,"m_Item")??__instance))+" · "+SessionRecord.Token(__instance.GetType().Name);
+                }
+            }catch(Exception e){Active.lastFell="未应用 · "+e.GetType().Name;}
+        }
+        static void TreeDone(TreeHit __state){
+            try{__state?.Restore();}catch(Exception e){if(Active!=null)Active.Logger.LogWarning("恢复砍伐伤害 "+e.GetType().Name);}
+        }
+        static void Expand(object __instance){
+            if(!Enabled(Feature.Haul)||Active.multiplier.Value<=1||!(__instance is Component t)||!t||Active.resizing)return;
+            // Only HeavyObject methods call this handler. Keep the native same-item and pickup checks.
+            Active.Safe("扩展搬运",()=>{
+                var id=Game.ItemName(t);
+                Active.EnsureSlots(t,true,SessionRecord.Token(id));
+            });
+        }
+        static void BeforeSearch(object __instance,object __0){
+            if(Enabled(Feature.Materials)&&Rules.PackMaterial(Game.ItemName(__0)))AfterBackpack(__instance);
+        }
+        static void BeforeLoad(object __instance,object __0){
+            if(__0 is string name&&name.StartsWith("GHA_Wood_",StringComparison.Ordinal))AfterBackpack(__instance);
+        }
+        static void AfterBackpack(object __instance){
+            if(Enabled(Feature.Materials)&&__instance is Component owner&&owner)
+                Active.Safe("背包木棍",()=>Active.ScanMaterials(owner));
+        }
+        static Transform Anchor(object o)=>o is GameObject go&&go?go.transform:o as Transform;
+        // A shoulder bundle counts the item already held. A backpack stack counts only its slots.
+        void EnsureSlots(Component t,bool shoulder,string kind,Component root=null){
+            int scale=shoulder?multiplier.Value:materialScale.Value;
+            if(!t||scale<=1)return;
+            int id=t.GetInstanceID();
+            if(!extra.TryGetValue(id,out var x)){
+                string field=shoulder?"m_DummiesToAttach":"m_StackDummies";
+                var list=Game.Read(t,field) as IList;
+                if(list==null||list.Count>64||list.IsReadOnly||list.IsFixedSize&&!(list is Array))return;
+                if(list.Count==0){
+                    // Single-load HeavyObjects have no example anchor. Require the game's native attachment
+                    // map and tag before creating a local child. Never infer these from arbitrary items.
+                    if(!shoulder||!(list is IList<Transform>)||!(Game.Read(t,"m_Attached") is IDictionary attached)
+                       ||attached.Count!=0||!(Game.Read(t,"m_NumObjectsToAttach") is int count)||count!=0||
+                       string.IsNullOrEmpty(Game.Str(t,"m_AttachTag"))||!Game.Bool(t,"m_InPlayersHand"))return;
+                }else if(!Anchor(list[0]))return;
+                x=new Extension{Owner=t,Root=root,Slots=list,Field=field,Kind=kind,Original=list.Count,
+                    Counter=Game.Read(t,"m_NumObjectsToAttach") is int n?n:-1,Shoulder=shoulder,AsObject=list.Count>0&&list[0] is GameObject};
+                extra.Add(id,x);
+            }
+            Resize(x,scale);
+        }
+        void Resize(Extension x,int scale){
+            int goal=CarryRules.Capacity(x.Original,scale,x.Shoulder);
+            if(!ReferenceEquals(Game.Read(x.Owner,x.Field),x.Slots)||x.Slots.Count!=x.Original+x.Added.Count)return;
+            if(x.Slots.Count==goal)return;
+            if(!x.Shoulder){
+                if(!(Game.Read(x.Owner,"m_Items") is IList items))return;
+                goal=Math.Max(goal,Math.Min(x.Slots.Count,items.Count));
+            }
+            // If the game uses an array, replace it only after all new anchors are ready.
+            bool array=x.Slots is Array;
+            IList target=array?new ArrayList(x.Slots):x.Slots;
+            int start=x.Added.Count;
+            try{
+                for(int i=target.Count;i<goal;i++){
+                    Transform basis=x.Original==0?x.Owner.transform:Anchor(target[i%x.Original]);
+                    if(!basis)throw new InvalidOperationException("no base anchor");
+                    Transform holder=new GameObject("GHA_Slot_"+i).transform;
+                    x.Added.Add(holder);
+                    if(x.Original==0){
+                        holder.SetParent(basis,false);
+                        holder.localPosition=Vector3.up*(.08f*(i+1));
+                        holder.gameObject.tag=Game.Str(x.Owner,"m_AttachTag");
+                    }else{
+                        holder.SetParent(basis.parent,false);
+                        holder.localPosition=basis.localPosition+Vector3.up*((x.Shoulder ? .036f : .003f)*(i/x.Original));
+                        holder.localRotation=basis.localRotation;
+                        holder.localScale=basis.localScale;
+                        if(x.Shoulder)holder.gameObject.tag=basis.gameObject.tag;
+                    }
+                    target.Add(x.Value(holder));
+                }
+                int remove=0;
+                var attached=Game.Read(x.Owner,"m_Attached") as IDictionary;
+                while(target.Count>goal&&remove<x.Added.Count){
+                    var slot=x.Added[x.Added.Count-1-remove];
+                    if(!slot||slot.childCount>0||!ReferenceEquals(target[target.Count-1],x.Value(slot)))break;
+                    if(x.Shoulder&&(attached==null||attached.Contains(slot)))break;
+                    target.RemoveAt(target.Count-1);remove++;
+                }
+                if(array&&target.Count!=x.Slots.Count){
+                    var next=Array.CreateInstance(x.Slots.GetType().GetElementType(),target.Count);
+                    target.CopyTo(next,0);
+                    if(!Game.Write(x.Owner,x.Field,next))throw new InvalidOperationException("fixed anchor array");
+                    x.Slots=next;
+                }
+                while(remove-->0){
+                    int last=x.Added.Count-1;
+                    Destroy(x.Added[last].gameObject);x.Added.RemoveAt(last);
+                }
+            }catch{
+                while(x.Added.Count>start){
+                    int last=x.Added.Count-1;var a=x.Added[last];
+                    if(!array)x.Slots.Remove(x.Value(a));
+                    Destroy(a.gameObject);x.Added.RemoveAt(last);
+                }
+                throw;
+            }
+            int root=x.Shoulder?1:0;
+            if(x.Slots.Count==goal)session.Capacity(x.Shoulder,x.Kind,x.Original+root,x.Slots.Count+root,scale);
+            if(x.Shoulder){
+                if(x.Counter>=0)Game.Write(x.Owner,"m_NumObjectsToAttach",x.Counter+x.Added.Count);
+                if(x.Added.Count>0)lastLoad=x.Kind+" · "+(x.Original+1)+" → "+(x.Slots.Count+1);
+            }
+        }
+        void ScanMaterials(Component owner){
+            if(resizing||!owner||materialScale.Value<=1||!On(Feature.Materials))return;
+            resizing=true;
+            try{
+                // Some material stacks are attached to the first item inside the bag.
+                if(Game.Read(owner,"m_Items") is IList contents){
+                    foreach(var obj in contents){
+                        if(!(obj is Component root)||!root||!Game.Bool(root,"m_InInventory")||Game.Bool(root,"m_InStorage"))continue;
+                        if(!(Game.Read(root,"m_InventorySlot") is Component slot)||!slot||!Game.Bool(slot,"m_InventoryStackSlot"))continue;
+                        string id=Game.ItemName(root);
+                        if(!Rules.PackMaterial(id)||!ReferenceEquals(Game.Read(slot,"m_ItemParent"),root))continue;
+                        string kind=CarryRules.MaterialKind(slot);
+                        if(kind==""||!(Game.Read(slot,"m_Items") is IList stack)||!stack.Contains(root))continue;
+                        EnsureSlots(slot,false,kind,root);
+                    }
+                }
+                // The left pocket contains the weapon and equipped slots. Never touch it.
+                foreach(string key in new[]{"m_RightSlots","m_TopSlots"}){
+                    if(!(Game.Read(owner,key) is IList slots))continue;
+                    var fixedSlots=new Dictionary<string,List<Component>>();
+                    foreach(var obj in slots){
+                        if(!(obj is Component slot)||!slot||slot.name.StartsWith("GHA_Wood_",StringComparison.Ordinal))continue;
+                        string kind=CarryRules.MaterialKind(slot);
+                        if(kind.Length==0)continue;
+                        if(Game.Read(slot,"m_StackDummies") is IList){EnsureSlots(slot,false,kind);continue;}
+                        if(!fixedSlots.TryGetValue(kind,out var group))fixedSlots[kind]=group=new List<Component>();
+                        group.Add(slot);
+                    }
+                    foreach(var pair in fixedSlots)GrowRow(owner,slots,pair.Key,pair.Value);
+                }
+            }finally{resizing=false;}
+        }
+        void GrowRow(Component owner,IList slots,string kind,List<Component> originals){
+            if(slots.IsReadOnly||slots.IsFixedSize||originals.Count>48)return;
+            var row=rows.FirstOrDefault(r=>ReferenceEquals(r.Slots,slots)&&r.Kind==kind);
+            if(row==null){
+                row=new Row{Owner=owner,Slots=slots,Kind=kind,Original=originals.Count};
+                rows.Add(row);
+            }
+            int desired=row.Original*(Rules.Scale(materialScale.Value)-1);
+            if(row.Added.Count>=desired)return;
+            var item=Game.T("Item");
+            if(item==null)return;
+            // Only an empty, dedicated slot is eligible. Never clone an item, equipped hand or bag.
+            var template=originals.FirstOrDefault(q=>q.GetType()==Game.T("ItemSlot")&&Game.Bool(q,"m_BackpackSlot")
+                &&!CarryRules.Occupied(q)&&!ReferenceEquals(q,Game.Read(owner,"m_EquippedItemSlot"))
+                &&q.GetComponentsInChildren(item,true).Length==0);
+            if(!template)return;
+            for(int i=row.Added.Count;i<desired;i++){
+                var basis=originals[i%row.Original];
+                var copy=UnityEngine.Object.Instantiate(template,basis.transform.parent,false);
+                copy.name="GHA_Wood_"+kind+"_"+i;
+                copy.transform.localPosition=basis.transform.localPosition+Vector3.up*(.003f*(1+i/row.Original));
+                copy.transform.localRotation=basis.transform.localRotation;
+                Game.Write(copy,"m_BackpackSlot",true);
+                try{slots.Add(copy);row.Added.Add(copy);}
+                catch{Destroy(copy.gameObject);throw;}
+            }
+            session.Capacity(false,kind,row.Original,row.Original+row.Added.Count,materialScale.Value);
+        }
+        void ReduceSlots(bool force=false){
+            if(resizing)return;
+            int shoulderScale=!force&&On(Feature.Haul)?Rules.Scale(multiplier.Value):1;
+            int scale=!force&&On(Feature.Materials)?Rules.Scale(materialScale.Value):1;
+            foreach(var entry in extra.ToArray()){
+                var x=entry.Value;
+                if(!x.Owner){extra.Remove(entry.Key);continue;}
+                int wanted=x.Shoulder?(Game.Bool(x.Owner,"m_InPlayersHand")?shoulderScale:1):scale;
+                if(!ReferenceEquals(x.Root,null)&&(!x.Root||!Game.Bool(x.Root,"m_InInventory")||
+                    Game.Bool(x.Root,"m_InStorage")||!ReferenceEquals(Game.Read(x.Root,"m_InventorySlot"),x.Owner)))wanted=1;
+                Resize(x,wanted);
+                if(x.Added.Count==0)extra.Remove(entry.Key);
+            }
+            foreach(var row in rows.ToArray()){
+                if(!row.Owner){rows.Remove(row);continue;}
+                int desired=row.Original*(scale-1);
+                for(int i=row.Added.Count-1;i>=desired;i--){
+                    var slot=row.Added[i];
+                    if(slot&&(CarryRules.Occupied(slot)||slot.transform.childCount>0&&slot.GetComponentsInChildren(Game.T("Item"),true).Length>0))break;
+                    row.Slots.Remove(slot);row.Added.RemoveAt(i);
+                    if(slot)Destroy(slot.gameObject);
+                }
+                if(row.Added.Count==0)rows.Remove(row);
+            }
+            if(scale>1)ScanMaterials(Game.Instance("InventoryBackpack") as Component);
+        }
+        string HarvestSummary(){
+            var materials=extra.Values.Where(x=>!x.Shoulder&&x.Owner).Select(x=>x.Kind+" "+x.Original+" → "+x.Slots.Count)
+                .Concat(rows.Where(r=>r.Owner&&r.Added.Count>0).Select(r=>r.Kind+" "+r.Original+" → "+(r.Original+r.Added.Count))).ToArray();
+            return "一刀伐木 "+(On(Feature.Fell)?"开":"关")+" · 伤害调整 "+fellHits+" 次 · "+lastFell+
+                "\n搬运 "+(On(Feature.Haul)?multiplier.Value+" 倍":"关")+" · 最近肩扛 "+lastLoad+
+                "\n背包材料 "+(On(Feature.Materials)?materialScale.Value+" 倍":"关")+" · "+
+                (materials.Length==0?"未检测到扩展":string.Join("，",materials.Distinct().Take(8)));
+        }
+    }
+}
