@@ -4,7 +4,7 @@ window.MDF_MODS = [
     "title": "GreenHell Assistant",
     "game": "Green Hell",
     "type": "生存辅助",
-    "summary": "小地图自由调节大小，肩扛物资和背包材料分别设置倍率。更新一刀伐木，支持保存本地诊断摘要。0.3.3 待 Windows 实测。",
+    "summary": "新增快捷丢包（Q 瞄准地面从背包丢出）与采绳增强（多倍采集、范围采绳）。延续小地图调节、肩扛/背包材料倍率、一刀伐木与本地诊断。0.3.4 已实机启动加载，效果待游戏内实测。",
     "install": [
       "先备份存档。Steam 库中右键 Green Hell，选择管理 → 浏览本地文件，找到 GH.exe。",
       "首次安装请将官方 BepInEx_win_x64_5.4.23.2.zip 解压到 GH.exe 同级，启动到主菜单后退出。已有可用的 BepInEx 5 x64 可跳过。",
@@ -23,6 +23,19 @@ window.MDF_MODS = [
       "files/greenhell-assistant/greenhell-assistant-06e37898fa4792bb.jpg"
     ],
     "versions": [
+      {
+        "version": "0.3.4",
+        "date": "2026-12-17",
+        "compatibility": "Windows x64 · Steam 普通版 Build 21698250 · 0.3.4 已实机启动加载并挂接接口，游戏内效果待实测",
+        "changes": [
+          "快捷丢包 · 默认 Q 键，F8 → 功能 → 快捷丢包。准星瞄准地面后按 Q，从背包移出一件物品丢到瞄准点。背包界面里鼠标指向过的物品优先，其次按 F8 填写的优先物品 ID，留空丢背包第一件。键位在 cfg 的 [Keys] DropItem 修改。",
+          "采绳增强 · F8 → 功能 → 采绳增强。采集藤蔓时一次得到多份绳子，默认 2 倍（1～10 可调）；范围默认 5 米（0～20 可调），大于 0 时同时收起附近同款藤蔓，每个也按倍率补发。背包放满时多余份数不生成。范围调到 0 只保留多倍。",
+          "诊断补充 · F8 → 诊断。显示最近丢出的物品、额外绳子与范围采集数量。"
+        ],
+        "download": "files/greenhell-assistant/greenhell-assistant-01e8330d4d670fc1.zip",
+        "size": 73969,
+        "sha256": "01e8330d4d670fc12056cb303ee773533dc4a2379c087165e3f3166e9e41ff3f"
+      },
       {
         "version": "0.3.3",
         "date": "2026-12-17",

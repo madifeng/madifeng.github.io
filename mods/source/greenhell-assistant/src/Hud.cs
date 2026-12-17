@@ -9,10 +9,12 @@ namespace GreenHellAssistant {
             yield return menuKey.Value+"  面板";
             yield return allKey.Value+"  总开关";
             if(On(Feature.Stash))yield return stashKey.Value+"  入箱";
+            if(On(Feature.Drop))yield return dropKey.Value+"  丢出";
         }
         int MiniLimit(){
             int fs=Mathf.Clamp(Mathf.RoundToInt(Screen.height/76f),12,18);
-            int lines=On(Feature.Keys)?(folded.Value?1:(On(Feature.Stash)?5:4)):0;
+            int count=0;foreach(var _ in KeyLabels())count++;
+            int lines=On(Feature.Keys)?(folded.Value?1:count):0;
             float top=lines==0?Screen.height*.11f:Screen.height*.225f+lines*(fs+12)+8;
             return (int)Mathf.Min(480f,Screen.height*.74f-top,Screen.width*.36f);
         }

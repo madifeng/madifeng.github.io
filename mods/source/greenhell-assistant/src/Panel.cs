@@ -56,7 +56,7 @@ namespace GreenHellAssistant
             GUILayout.BeginArea(new Rect(box.x+16,box.y+12,box.width-32,box.height-24));
             try{
                 GUILayout.BeginHorizontal();
-                GUILayout.Label("GreenHell Assistant   /   0.3.3",Wrap);
+                GUILayout.Label("GreenHell Assistant   /   0.3.4",Wrap);
                 GUILayout.FlexibleSpace();
                 if(GUILayout.Button("关闭  Esc",GUILayout.Width(92)))Close();
                 GUILayout.EndHorizontal();
@@ -130,6 +130,19 @@ namespace GreenHellAssistant
                 GUILayout.Label("树枝、小树枝、竹棍和绳子原位扩容。10 根可扩至 "+(10*materialScale.Value)+" 根。重量、武器位和快捷键保持原样。存档、关闭或降低倍率前请先移出超额材料。",Wrap);
             }
             if(On(Feature.Weight))Slide("负重上限 kg",capacity,50,500);
+            if(On(Feature.Drop)){
+                GUILayout.Label("快捷丢包  "+dropKey.Value+" 键：瞄准地面按 "+dropKey.Value+"，从背包移出一件物品丢到瞄准点。背包界面里鼠标指向过的物品会优先被丢出。",Wrap);
+                GUILayout.BeginHorizontal();
+                GUILayout.Label("优先物品 ID",Wrap,GUILayout.Width(110));
+                dropItem.Value=GUILayout.TextField(dropItem.Value??"",60,GUILayout.Height(28));
+                GUILayout.EndHorizontal();
+                GUILayout.Label("多个 ID 用英文逗号分隔（如 Rope,Stick）；留空时丢背包第一件可丢物品。键位可在 cfg 的 [Keys] DropItem 修改。",Wrap);
+            }
+            if(On(Feature.Vines)){
+                Slide("采绳倍率",vineYield,1,10);
+                Slide("范围采绳 m（0=仅当前）",vineRadius,0,20);
+                GUILayout.Label("采集藤蔓（绳子）时每次额外得到多份；范围大于 0 时同时收起附近相同藤蔓，每个也按倍率补发。背包满时多余份数不会生成。",Wrap);
+            }
             if(On(Feature.Find))Slide("视野距离 m",radius,5,100);
             if(On(Feature.Color)){
                 Slide("环境亮度 %",brightness,70,155);Slide("环境色饱和度 %",saturation,60,150);Slide("日光与反射 %",contrast,70,130);
@@ -208,6 +221,7 @@ namespace GreenHellAssistant
             GUILayout.Label("玩家 "+(player?"已读取":"等待存档")+"    摄像机 "+(cam?"就绪":"未读取")+"    自定义地图 "+(mapImage?"已读取":"未加载"),Wrap);
             GUILayout.Label("匹配资源 "+hits.Count+"    已扩展搬运对象 "+extra.Count+"    注册配方 "+(changes.Count/2)+"    队友 "+allies.Count,Wrap);
             GUILayout.Label(HarvestSummary(),Wrap);
+            GUILayout.Label(ExtrasSummary(),Wrap);
             RecordControls();
             foreach(string c in checks)GUILayout.Label(c,Wrap);
         }

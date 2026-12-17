@@ -1,4 +1,4 @@
-# GreenHell Assistant 0.3.3
+# GreenHell Assistant 0.3.4
 
 C# source for the [GreenHell Assistant MOD](https://madifeng.github.io/mods/?mod=greenhell-assistant) for Green Hell on Steam, Windows x64. The mod adds a minimap, wildlife filters, navigation, inventory tools and survival hints.
 
@@ -8,9 +8,9 @@ F8 → Diagnostics can save local session summaries in `BepInEx/config/GreenHell
 
 ## Compatibility
 
-Version 0.3.3 retains the Unity Mono binding and cursor fixes tested in 0.3.1 on Windows (Steam build 21698250). It adds minimap presets and a resolution-dependent size limit, handles native shoulder attachments across materials, expands dedicated stick and rope slots and adjusts damage to eligible trees during a hit. Hauling, backpack materials and felling default to off. F8 diagnostics show observed slot counts and damage adjustments.
+Version 0.3.4 adds quick drop and vine harvest bonuses on top of the Windows-verified 0.3.1 runtime and cursor fixes. Press Q while aiming at the ground to drop one backpack item at the aimed point; the item last hovered in the backpack UI, a configured preferred item ID, or the first eligible item is chosen in that order. Harvesting a liana yields extra rope copies (default 2x) and can also collect nearby lianas within a configurable radius (default 5 m, 0 disables). Both features default to on and can be tuned in F8. The plugin loaded in Windows on 2026-12-17 and reported the drop contract and the ItemHold.Take patch; in-game drop and harvest results still need gameplay verification.
 
-This release has passed offline checks only. Its game hooks, save compatibility and multiplayer behavior still need testing in Green Hell on Windows. Use a backed-up single-player save. Put heavy items down and return the backpack to its original capacity before saving, reducing the multiplier, disabling the mod or reverting to an earlier version.
+Game hooks, save compatibility and multiplayer behavior still need testing in Green Hell on Windows for the new features. Use a backed-up single-player save. Put heavy items down and return the backpack to its original capacity before saving, reducing the multiplier, disabling the mod or reverting to an earlier version.
 
 - [src](src) contains the plugin and the C# project.
 - [build](build) contains the build step that binds framework types to Unity Mono.

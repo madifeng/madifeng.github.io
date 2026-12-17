@@ -90,4 +90,20 @@ internal partial class Verify {
         Check(CarryRules.MaterialKind(new WoodSlot{m_ItemID=new[]{"Axe"}})=="","exclude weapon");
         Check(CarryRules.MaterialKind(new WoodSlot())=="","unknown pocket");
     }
+    static void TestExtras(){
+        Check(DropRules.Pick(null,new[]{"Stick","Rope"})==0,"drop first by default");
+        Check(DropRules.Pick(new[]{"rope"},new[]{"Stick","Rope"})==1,"preferred id");
+        Check(DropRules.Pick(new[]{"Stone","rope"},new[]{"Stick","Rope"})==1,"preferred order");
+        Check(DropRules.Pick(new[]{"Stone"},new[]{"Stick","Rope"})==0,"fallback first");
+        Check(DropRules.Pick(new[]{"Stick"},new string[0])==-1&&DropRules.Pick(null,null)==-1,"empty backpack");
+        Check(DropRules.Split(null).Length==0&&DropRules.Split(" , ").Length==0,"blank ids");
+        var parts=DropRules.Split(" Rope , Stick,,Liane ");
+        Check(parts.Length==3&&parts[0]=="Rope"&&parts[1]=="Stick"&&parts[2]=="Liane","split ids");
+        foreach(int scale in new[]{-5,0,1})Check(VineRules.Extra(scale)==0,"no bonus at "+scale);
+        Check(VineRules.Extra(2)==1&&VineRules.Extra(5)==4&&VineRules.Extra(10)==9&&VineRules.Extra(99)==9,"clamped bonus");
+        Check(VineRules.IsLiane("Liane_ToHoldHarvest","")&&VineRules.IsLiane("","Liane_ToHoldHarvest")&&VineRules.IsLiane("liane_toholdharvest",""),"liane by name");
+        foreach(string other in new[]{"Rope","Bird_Nest_ToHoldHarvest","","Stick"})Check(!VineRules.IsLiane(other,other),"not liane "+other);
+        Check(VineRules.InRadius(0,0,0,5)&&VineRules.InRadius(3,0,4,5)&&!VineRules.InRadius(3,0,4.1f,5),"radius edge");
+        Check(!VineRules.InRadius(0,0,0,0)&&!VineRules.InRadius(0,0,0,-1)&&VineRules.InRadius(19.9f,0,0,20),"radius bounds");
+    }
 }

@@ -12,8 +12,8 @@ namespace GreenHellAssistant {
         bool reportWarning;
         string ReportText(){
             var runtime="玩家 "+(player?"已读取":"未读取")+" · 相机 "+(cam?"可用":"未读取")+
-                "\n小地图 "+(On(Feature.Mini)?miniSize.Value+" px，当前上限 "+MiniLimit()+" px":"关")+"\n"+HarvestSummary();
-            return session.Format("0.3.3",Application.version,Application.unityVersion,
+                "\n小地图 "+(On(Feature.Mini)?miniSize.Value+" px，当前上限 "+MiniLimit()+" px":"关")+"\n"+HarvestSummary()+"\n"+ExtrasSummary();
+            return session.Format("0.3.4",Application.version,Application.unityVersion,
                 System.Linq.Enumerable.Concat(checks,contracts),runtime);
         }
         void InspectContracts(){
