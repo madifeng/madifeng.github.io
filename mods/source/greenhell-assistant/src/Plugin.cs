@@ -8,7 +8,7 @@ using HarmonyLib;
 using UnityEngine;
 namespace GreenHellAssistant
 {
-    [BepInPlugin(Id,"GreenHell Assistant","0.3.5")]
+    [BepInPlugin(Id,"GreenHell Assistant","0.3.6")]
     [BepInProcess("GH.exe")]
     // Run the existing cursor unlock in Update and LateUpdate after the game's UI.
     [DefaultExecutionOrder(30000)]
@@ -80,7 +80,7 @@ namespace GreenHellAssistant
             checks.Add("疾病 "+(Game.Method("PlayerDiseasesModule","GetAllDiseases",0)!=null?"已匹配":"未匹配"));
             checks.Add("地图定位 "+(Game.T("Player")!=null?"已识别玩家类型":"未匹配"));
             foreach(string s in checks)Logger.LogInfo(s);
-            Logger.LogInfo("GreenHell Assistant 0.3.5 | target Steam 21698250 | Unity "+Application.unityVersion+" | F8 menu");
+            Logger.LogInfo("GreenHell Assistant 0.3.6 | target Steam 21698250 | Unity "+Application.unityVersion+" | F8 menu");
             Safe("地图文件",LoadLocal);
             Safe("接口类型",InspectContracts);
             SaveDiagnostic();

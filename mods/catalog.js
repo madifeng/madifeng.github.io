@@ -4,7 +4,7 @@ window.MDF_MODS = [
     "title": "GreenHell Assistant",
     "game": "Green Hell",
     "type": "生存辅助",
-    "summary": "调整肩扛竹材的挂点检查和满载后的绳子扩容。F8 诊断可对照实际持有数量与格位容量。两个扩容开关默认关闭，0.3.5 待 Windows 实测。",
+    "summary": "竹材沿用木头的搬运倍率，补充挂点重置后的恢复处理。额外绳子叠放在原位，F8 可查看实际根数。两个扩容开关默认关闭，0.3.6 待 Windows 实测。",
     "install": [
       "先备份存档。Steam 库中右键 Green Hell，选择管理 → 浏览本地文件，找到 GH.exe。",
       "首次安装请将官方 BepInEx_win_x64_5.4.23.2.zip 解压到 GH.exe 同级，启动到主菜单后退出。已有可用的 BepInEx 5 x64 可跳过。",
@@ -23,6 +23,19 @@ window.MDF_MODS = [
       "files/greenhell-assistant/greenhell-assistant-06e37898fa4792bb.jpg"
     ],
     "versions": [
+      {
+        "version": "0.3.6",
+        "date": "2026-12-18",
+        "compatibility": "Windows x64 · Steam 普通版 Build 21698250 · 0.3.6 已离线验证，待 Windows 实测",
+        "changes": [
+          "竹材搬运 · F8 → 功能 → 搬运增强。打开后把「搬运统一倍率」设为 2。放下重物，分别试拿同一种长竹棍或竹节。原来最多 3 根时，目标为 6 根。",
+          "绳子原位扩容 · F8 → 功能 → 背包材料扩容。打开后把「背包材料倍率」设为 2。多出的绳子沿用原来的显示位置。捡起第 11 根后，在倍率下方看实际根数，再用掉一根并补回。",
+          "对照搬运和入包结果 · F8 → 诊断。分别查看木材、竹材的最近数量和峰值，以及绳子是否进入背包清单。仍卡在上限时，点「保存本次摘要」。"
+        ],
+        "download": "files/greenhell-assistant/greenhell-assistant-b1b496136bedf2dd.zip",
+        "size": 78574,
+        "sha256": "b1b496136bedf2ddb33079657338d7ce9b0c6cb2811f84f6b31007db4c92237f"
+      },
       {
         "version": "0.3.5",
         "date": "2026-12-18",

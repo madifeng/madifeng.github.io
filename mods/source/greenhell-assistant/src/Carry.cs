@@ -39,6 +39,7 @@ namespace GreenHellAssistant {
                     try{
                         string post=after;
                         if(post==nameof(AfterFreeSlot)&&m.ReturnType!=typeof(Transform))post=null;
+                        if(post==nameof(AfterCanAttach)&&m.ReturnType!=typeof(bool))post=null;
                         HarmonyMethod postfix=null;
                         if(post==nameof(AfterSearch)){
                             if(m.ReturnType==Game.T("ItemSlot")){
@@ -46,7 +47,18 @@ namespace GreenHellAssistant {
                                 postfix=new HarmonyMethod(hook.MakeGenericMethod(m.ReturnType));
                             }
                         }else if(!final)postfix=H(post);
-                        harmony.Patch(m,prefix:H(prefix),postfix:postfix,finalizer:final?H(after):null);
+                        var prefixHook=H(prefix);
+                        var args=m.GetParameters();
+                        bool route=post==nameof(ObserveInsert)&&args.Length>=2&&args[1].ParameterType==Game.T("ItemSlot");
+                        if(route){
+                            var insert=typeof(Plugin).GetMethod(nameof(BeforeMaterialInsert),BindingFlags.NonPublic|BindingFlags.Static);
+                            prefixHook=new HarmonyMethod(insert.MakeGenericMethod(args[1].ParameterType));
+                        }
+                        try{harmony.Patch(m,prefix:prefixHook,postfix:postfix,finalizer:final?H(after):null);}
+                        catch(Exception) when(route||post==nameof(AfterCanAttach)){
+                            harmony.Patch(m,prefix:H(prefix));
+                            checks.Add(type+"."+method+" 仅保留扩容前置检查");
+                        }
                         checks.Add(type+"."+method+"("+string.Join(",",m.GetParameters().Select(p=>p.ParameterType.Name))+") 已挂接");
                     }catch(Exception e){checks.Add(type+"."+method+" "+e.GetType().Name);}
                 }
@@ -58,10 +70,10 @@ namespace GreenHellAssistant {
             Safe("右手接口",BindHand);
             Patch("HeavyObject","OnItemAttachedToHand",null,null,nameof(Expand));
             Patch("HeavyObject","CanExecuteActions",null,nameof(BeforeHeavyAction));
-            Patch("HeavyObject","CanAttach",null,nameof(Expand));
+            Patch("HeavyObject","CanAttach",null,nameof(Expand),nameof(AfterCanAttach));
             Patch("HeavyObject","FindFreeSlot",null,nameof(Expand),nameof(AfterFreeSlot));
             Patch("HeavyObject","AttachHeavyObject","HeavyObject",nameof(Expand),nameof(AfterAttach));
-            Patch("InventoryBackpack","InsertItem","Item",nameof(BeforeSearch));
+            Patch("InventoryBackpack","InsertItem","Item",nameof(BeforeSearch),nameof(ObserveInsert));
             Patch("InventoryBackpack","FindFreeSlot","Item",nameof(BeforeSearch),nameof(AfterSearch));
             Patch("InventoryBackpack","Start",null,null,nameof(AfterBackpack));
             Patch("InventoryBackpack","GetSlotByName","System.String",nameof(BeforeLoad));
@@ -126,6 +138,7 @@ namespace GreenHellAssistant {
         }
         void Resize(Extension x,int scale){
             int goal=CarryRules.Capacity(x.Original,scale,x.Shoulder);
+            if(x.Shoulder&&CarryRules.Bamboo(x.Kind)&&!RefreshBamboo(x,scale))return;
             if(!ReferenceEquals(Game.Read(x.Owner,x.Field),x.Slots)||x.Slots.Count!=x.Original+x.Added.Count)return;
             if(x.Slots.Count==goal)return;
             if(!x.Shoulder){
@@ -148,7 +161,8 @@ namespace GreenHellAssistant {
                         holder.gameObject.tag=Game.Str(x.Owner,"m_AttachTag");
                     }else{
                         holder.SetParent(basis.parent,false);
-                        holder.localPosition=basis.localPosition+Vector3.up*((x.Shoulder ? .036f : .003f)*(i/x.Original));
+                        holder.localPosition=!x.Shoulder&&IsRope(x.Kind)?basis.localPosition:
+                            basis.localPosition+Vector3.up*((x.Shoulder ? .036f : .003f)*(i/x.Original));
                         holder.localRotation=basis.localRotation;
                         holder.localScale=basis.localScale;
                         if(x.Shoulder)holder.gameObject.tag=basis.gameObject.tag;
@@ -286,7 +300,9 @@ namespace GreenHellAssistant {
                 "\n背包材料 "+(On(Feature.Materials)?materialScale.Value+" 倍":"关")+" · "+
                 (materials.Length==0?"未检测到扩展":string.Join("，",materials.Distinct().Take(8)))+
                 "\n肩扛观测 "+(On(Feature.Haul)&&multiplier.Value>1?handStatus:"请打开搬运增强并选 2 倍以上")+" · 竹材峰值 "+bambooPeak+
-                "\n绳子观测 "+(On(Feature.Materials)&&materialScale.Value>1?ropeStatus+" · "+ropeShape+" · "+lastRopeSearch:"请打开背包材料扩容并选 2 倍以上")+" · 峰值 "+ropePeak;
+                "\n木材 "+lastWood+" · 峰值 "+woodPeak+"  /  竹材 "+lastBamboo+" · 重建 "+restoredBamboo+" · 补充挂点 "+bambooOffers+
+                "\n绳子观测 "+(On(Feature.Materials)&&materialScale.Value>1?ropeStatus+" · "+ropeShape+" · "+lastRopeSearch:"请打开背包材料扩容并选 2 倍以上")+" · 峰值 "+ropePeak+
+                "\n绳子入包 "+ropeReceipt+" · 指定扩展格 "+ropeRouted+" 次";
         }
     }
 }

@@ -1,4 +1,4 @@
-# GreenHell Assistant 0.3.5
+# GreenHell Assistant 0.3.6
 
 C# source for the [GreenHell Assistant MOD](https://madifeng.github.io/mods/?mod=greenhell-assistant) for Green Hell on Steam, Windows x64. The mod adds a minimap, wildlife filters, navigation, inventory tools and survival hints.
 
@@ -8,9 +8,11 @@ F8 → Diagnostics can save local session summaries in `BepInEx/config/GreenHell
 
 ## Compatibility
 
-Version 0.3.5 checks the right-hand heavy object before native slot lookup. It can prepare empty rope slots even when every original rope slot is occupied. The native compatibility check still applies. F8 diagnostics show observed counts separately from slot capacity. Both capacity options default to off. Set them to 2× in a backed-up single-player session and check the fourth bamboo item and eleventh rope. The harvest multiplier and backpack weight limit are independent.
+Version 0.3.6 uses the log capacity calculation for bamboo. It checks the held bundle during pickup and can rebuild empty extensions after a native slot reset. Extra ropes use separate slots at the original display positions. Native insertion still checks the item and controls inventory updates. F8 shows the number of ropes in the inventory, which can exceed the number of visible positions.
 
-The release preserves the Q quick-drop shortcut and vine bonus added in 0.3.4. These two features default to on. The previous release loaded on Windows. This release has passed offline checks only.
+Both capacity options default to off. Start at 2× and try picking up a fourth bamboo item of the same type and an eleventh rope. Use one rope and pick up another. Compare the actual counts in F8 → Diagnostics. The vine harvest multiplier and backpack weight limit are independent.
+
+This release keeps the Q quick-drop shortcut and vine bonus from 0.3.4. Both default to on. Version 0.3.6 has passed offline checks only.
 
 Game hooks, save compatibility and multiplayer behavior still need testing in Green Hell on Windows for the new features. Use a backed-up single-player save. Put heavy items down and return the backpack to its original capacity before saving, reducing the multiplier, disabling the mod or reverting to an earlier version.
 

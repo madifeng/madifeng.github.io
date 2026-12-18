@@ -56,7 +56,7 @@ namespace GreenHellAssistant
             GUILayout.BeginArea(new Rect(box.x+16,box.y+12,box.width-32,box.height-24));
             try{
                 GUILayout.BeginHorizontal();
-                GUILayout.Label("GreenHell Assistant   /   0.3.5",Wrap);
+                GUILayout.Label("GreenHell Assistant   /   0.3.6",Wrap);
                 GUILayout.FlexibleSpace();
                 if(GUILayout.Button("关闭  Esc",GUILayout.Width(92)))Close();
                 GUILayout.EndHorizontal();
@@ -126,6 +126,7 @@ namespace GreenHellAssistant
             if(On(Feature.Materials)){
                 int oldScale=materialScale.Value;
                 Slide("背包材料倍率",materialScale,1,10);
+                GUILayout.Label("绳子  "+(materialScale.Value>1?ropeStatus:"原版容量")+" · 多出的绳子叠放在原位，数量以背包清单为准。",Wrap);
                 if(oldScale!=materialScale.Value)nextSlow=0;
                 GUILayout.Label("树枝、小树枝、竹棍和绳子原位扩容。10 根可扩至 "+(10*materialScale.Value)+" 根。重量、武器位和快捷键保持原样。存档、关闭或降低倍率前请先移出超额材料。",Wrap);
             }

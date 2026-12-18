@@ -62,6 +62,13 @@ namespace GreenHellAssistant {
     }
 
     internal static class CarryRules {
+        internal static bool Bamboo(string id){
+            switch(id?.Replace("_","").ToLowerInvariant()){
+                case "bamboolog":case "bamboolongstick":return true;
+                default:return false;
+            }
+        }
+        internal static bool SameBamboo(string held,string next)=>Bamboo(held)&&string.Equals(held,next,StringComparison.OrdinalIgnoreCase);
         public static int Capacity(int slots,int scale,bool rootInHand){
             if(slots<0)return 0;
             return rootInHand?Rules.Capacity(slots,scale):checked(slots*Rules.Scale(scale));

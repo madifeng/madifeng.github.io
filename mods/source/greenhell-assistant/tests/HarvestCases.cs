@@ -25,6 +25,14 @@ internal partial class Verify {
         public Timber m_Item;
     }
     static void TestHarvest(){
+        foreach(string id in new[]{"Bamboo_Log","Bamboo_Long_Stick","BambooLongStick","BambooLog"}){
+            Check(CarryRules.Bamboo(id)&&CarryRules.SameBamboo(id,id),"held bamboo "+id);
+            for(int m=1;m<=10;m++)
+                Check(CarryRules.Capacity(2,m,true)+1==3*m,"same capacity calculation as logs");
+        }
+        Check(!CarryRules.SameBamboo("Bamboo_Long_Stick","Bamboo_Log"),"keep bamboo types separate");
+        Check(!CarryRules.Bamboo("Bamboo_Stick")&&!CarryRules.Bamboo("Bamboo_Spear"),"bag and weapon excluded");
+        Check(!CarryRules.SameBamboo("Log","Log")&&!CarryRules.SameBamboo("Log","Bamboo_Log"),"no new wood override");
         var report=new SessionRecord();
         report.Capacity(true,"Bamboo_Log",3,6,2);
         report.Capacity(false,"Rope",10,20,2);

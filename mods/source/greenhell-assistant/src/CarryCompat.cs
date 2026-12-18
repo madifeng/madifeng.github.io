@@ -25,6 +25,7 @@ namespace GreenHellAssistant {
                 getHand=method;rightArgs=new[]{Enum.Parse(hand,"Right")};
                 break;
             }
+            if(getHand!=null)Safe("竹材接取接口",()=>HookWantedItem(type,getHand.GetParameters()[0].ParameterType));
             checks.Add("Player.GetCurrentItem(Hand.Right) "+(getHand!=null?"已匹配":"未匹配"));
         }
         Component RightLoad(){
@@ -57,7 +58,12 @@ namespace GreenHellAssistant {
             string id=SessionRecord.Token(Game.ItemName(owner));
             int actual=1;
             foreach(var item in attached.Values)if(item is Component c&&c)actual++;
-            if(id=="Bamboo_Log"||id=="Bamboo_Long_Stick")bambooPeak=Math.Max(bambooPeak,actual);
+            if(CarryRules.Bamboo(id)){
+                bambooPeak=Math.Max(bambooPeak,actual);
+                lastBamboo=id+" "+actual+"/"+(anchors.Count+1);
+            }else if(id=="Log"||id=="Long_Stick"){
+                woodPeak=Math.Max(woodPeak,actual);lastWood=id+" "+actual+"/"+(anchors.Count+1);
+            }
             handStatus=id+" "+actual+" 件，挂点总容量 "+(anchors.Count+1);
         }
         // Only offer our own unoccupied anchors if the native lookup returned no slot.
@@ -90,19 +96,9 @@ namespace GreenHellAssistant {
                 p.lastRopeSearch="原版未找到空位";
                 if(!(__instance is Component bag)||!bag)return;
                 var pocket=Game.Str(Game.Read(__0,"m_Info"),"m_BackpackPocket");
-                if(pocket!="Right"&&pocket!="Top")return;
-                var list=Game.Read(bag,pocket=="Right"?"m_RightSlots":"m_TopSlots") as IList;
-                foreach(var row in p.rows){
-                    if(!ReferenceEquals(row.Owner,bag)||!ReferenceEquals(row.Slots,list)||!IsRope(row.Kind))continue;
-                    int limit=Math.Min(row.Added.Count,row.Original*(Rules.Scale(p.materialScale.Value)-1));
-                    for(int i=0;i<limit;i++){
-                        var slot=row.Added[i];
-                        if(!slot||!(slot is T result)||!list.Contains(slot)||Game.Bool(slot,"m_Blocked")||
-                           !CarryRules.RopeOnly(slot)||CarryRules.Occupied(slot))continue;
-                        // Never skip native item compatibility or insert an item ourselves.
-                        if(!(Game.Call(slot,"CanInsertItem",__0) is true))continue;
-                        __result=result;p.lastRopeSearch="找到可用的扩展格";return;
-                    }
+                var list=MaterialSlots(bag,pocket);
+                if(list!=null&&p.RopeDestination(bag,list,__0,false) is T result){
+                    __result=result;p.lastRopeSearch="找到可用的扩展格";
                 }
             }catch(Exception e){p.lastRopeSearch="检查空位失败 · "+e.GetType().Name;}
         }
@@ -149,7 +145,12 @@ namespace GreenHellAssistant {
                     slot=go.AddComponent(Game.T("ItemSlot"));
                 }
                 slot.name="GHA_Wood_"+kind+"_"+n;
-                slot.transform.localPosition=basis.transform.localPosition+Vector3.up*(.003f*(1+n/groupSize));
+                slot.transform.localPosition=IsRope(kind)?basis.transform.localPosition:
+                    basis.transform.localPosition+Vector3.up*(.003f*(1+n/groupSize));
+                if(IsRope(kind)){
+                    Game.Write(slot,"m_ShowIconIfFull",false);
+                    Game.Write(slot,"m_ShowOnlyIfItemIsCorrect",true);
+                }
                 slot.transform.localRotation=basis.transform.localRotation;
                 if(!Game.Write(slot,"m_BackpackSlot",true))return null;
                 Game.Write(slot,"m_Blocked",false);
