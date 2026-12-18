@@ -2,7 +2,7 @@
 
 C# source for the [GreenHell Assistant MOD](https://madifeng.github.io/mods/?mod=greenhell-assistant) for Green Hell on Steam, Windows x64. The mod adds a minimap, wildlife filters, navigation, inventory tools and survival hints.
 
-[Changelog](CHANGELOG.md) · [Windows verification](WINDOWS.md)
+[Changelog](CHANGELOG.md) · [Windows verification](WINDOWS.md) · [Pending Windows tests](WINDOWS-TODO.md)
 
 F8 → Diagnostics can save local session summaries in `BepInEx/config/GreenHellAssistant/Diagnostics`. Automatic summaries are on by default. Turn them off in that panel. The plugin never uploads them. The Game version is Unity’s application version and may differ from the Steam build number.
 

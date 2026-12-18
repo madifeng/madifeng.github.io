@@ -11,3 +11,16 @@ tools/
 *.pdb
 *.zip
 .DS_Store
+
+# Local game and verification data
+BepInEx/
+GH_Data/
+Diagnostics/
+SaveBackups/
+WindowsQA/
+*.sav
+*.sav.*
+*.log
+*.cfg
+*.dmp
+*.part
