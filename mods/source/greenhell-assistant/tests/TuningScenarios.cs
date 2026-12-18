@@ -60,23 +60,17 @@ internal partial class Verify {
         item.m_Info.m_Health=0;Check(!WearRules.IsGear(item,null,null,null,armor),"broken armor not repaired");
         foreach(var value in new[]{0f,-1f,float.NaN,float.PositiveInfinity,1.25f})
             Check(WearRules.Loss(new{m_Damage=value})==(value==1.25f),"wear direction");
-        Check(ClockStep.Solo("Singleplayer","")&&ClockStep.Solo(null,"SinglePlayer"),"singleplayer");
-        Check(!ClockStep.Solo(null,"")&&!ClockStep.Solo("Private","Singleplayer")&&!ClockStep.Solo("Singleplayer","Multiplayer"),"unknown and co-op");
-        int[] durations={25,50,75,100,150,200,300,400};
-        foreach(int a in durations)foreach(int b in durations){
-            float day=20,night=10;
-            for(int n=0;n<3;n++){
-                var step=ClockStep.Begin(ref day,ref night,a,b);
-                Check(step.Applied&&day==20f*a/100&&night==10f*b/100,"independent day and night");
-                step.End(ref day,ref night);
-                Check(day==20&&night==10,"clock restore / no compounding");
-            }
+        for(int minute=0;minute<=1440;minute++){
+            float hour=minute/60f;
+            float v=VisibilityRules.Strength(0,hour,null);
+            Check(v>=0&&v<=1&&VisibilityRules.Strength(1,hour,null)==1,"per-minute visibility bounds");
+            if(hour>=6.5f&&hour<=17.5f)Check(v==0,"exploration leaves day unchanged");
+            if(hour<=4.5f||hour>=19.5f)Check(v==1,"exploration after sunset");
+            if(minute>0)Check(Math.Abs(v-VisibilityRules.Strength(0,(minute-1)/60f,null))<.013f,"smooth twilight");
         }
-        float d=20,t=10;
-        var restore=ClockStep.Begin(ref d,ref t,200,50);
-        d=33;restore.End(ref d,ref t);
-        Check(d==33&&t==10,"retain unrelated setting change");
-        Check(!ClockStep.Begin(ref d,ref t,0,400).Applied&&d==33&&t==10,"invalid duration");
-        Console.WriteLine("PASS 64 clock combinations, equipment scope and guide layers in three modes");
+        Check(VisibilityRules.Strength(0,float.NaN,null)==0&&VisibilityRules.Strength(0,float.NaN,true)==1,"unknown time fallback");
+        Check(VisibilityRules.Strength(1,float.NaN,null)==1&&VisibilityRules.Strength(9,0,null)==0,"build independent of time");
+        Check(VisibilityRules.Fill(true,1,2)==0&&VisibilityRules.Fill(false,1,0)<VisibilityRules.Fill(true,1,0),"bright scene and distinct presets");
+        Console.WriteLine("PASS 1,441 clock samples for local visibility, equipment scope and guide layers in three modes");
     }
 }

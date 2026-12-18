@@ -19,30 +19,18 @@ namespace GreenHellAssistant {
         }
         internal static bool Loss(object hit)=>Game.Read(hit,"m_Damage") is float n&&n>0&&!float.IsInfinity(n);
     }
-    // Scale only the world clock's two phase durations for the duration of its own update.
-    // Never set Unity timeScale, saved time, the hour, or the player's movement speed.
-    internal struct ClockStep {
-        internal float Day,Night;
-        float appliedDay,appliedNight;
-        internal bool Applied;
-        internal static bool Solo(string visibility,string menu){
-            if(string.Equals(menu,"Multiplayer",StringComparison.OrdinalIgnoreCase))return false;
-            if(!string.IsNullOrEmpty(visibility))return string.Equals(visibility,"Singleplayer",StringComparison.OrdinalIgnoreCase);
-            return string.Equals(menu,"Singleplayer",StringComparison.OrdinalIgnoreCase);
+    internal static class VisibilityRules {
+        // 0 = exploration, 1 = construction. Read the hour as an input only.
+        internal static float Strength(int mode,float hour,bool? night){
+            if(mode==1)return 1f;
+            if(mode!=0)return 0f;
+            if(!(hour>=0f&&hour<=24f))return night==true?1f:0f;
+            float t=Math.Max(0f,Math.Min(1f,(Math.Abs(hour-12f)-5.5f)*.5f));
+            return t*t*(3f-2f*t);
         }
-        internal static ClockStep Begin(ref float day,ref float night,int dayPercent,int nightPercent){
-            if(dayPercent<25||nightPercent<25||dayPercent>400||nightPercent>400||
-               !(day>0)||!(night>0)||float.IsInfinity(day)||float.IsInfinity(night))return default;
-            var step=new ClockStep{Day=day,Night=night,appliedDay=day*(dayPercent/100f),appliedNight=night*(nightPercent/100f)};
-            if(float.IsInfinity(step.appliedDay)||float.IsInfinity(step.appliedNight)||!(step.appliedDay>0)||!(step.appliedNight>0))return default;
-            day=step.appliedDay;night=step.appliedNight;step.Applied=true;
-            return step;
-        }
-        internal void End(ref float day,ref float night){
-            if(!Applied)return;
-            if(day==appliedDay)day=Day;
-            if(night==appliedNight)night=Night;
-            Applied=false;
+        internal static float Fill(bool build,float factor,float sunlight){
+            float goal=build?1.05f:.48f;
+            return Math.Max(0f,goal-Math.Max(0f,sunlight))*factor;
         }
     }
 }

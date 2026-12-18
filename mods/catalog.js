@@ -4,12 +4,12 @@ window.MDF_MODS = [
     "title": "GreenHell Assistant",
     "game": "Green Hell",
     "type": "生存辅助",
-    "summary": "0.4.0 增加分模式攻略点、装备不耗耐久和单人昼夜时长。新功能默认关闭。超额物资存读档未验证，请先独立备份，勿覆盖主档。",
+    "summary": "0.4.1 移除昼夜时长调整，改为本机可见度增强。探索模式夜间补光，建造模式全天提亮。超额物资存读档未验证，请先独立备份，勿覆盖主档。",
     "install": [
       "退出游戏，先把 Steam 安装目录下 userdata/\u003c账号编号>/815370/remote 整个目录复制到 Steam 以外的位置。Steam 库中右键 Green Hell，选择管理 → 浏览本地文件，找到 GH.exe。",
       "首次安装请将官方 BepInEx_win_x64_5.4.23.2.zip 解压到 GH.exe 同级，启动到主菜单后退出。已有可用的 BepInEx 5 x64 可跳过。",
       "把本包里的 BepInEx 文件夹合并到同一目录，确认插件在 BepInEx/plugins/GreenHellAssistant/GreenHellAssistant.dll。",
-      "升级时退出游戏，只替换原插件 DLL。在单人测试档按 F8 → 功能 → 背包与搬运选择倍率并开启增强。",
+      "升级时退出游戏，只替换原插件 DLL。旧版昼夜倍率不再生效。按 F8 → 功能 → 画面与提示 → 可见度增强选择模式。",
       "存档、降档或停用前，先放下肩扛物资，把用过扩容的那类材料全部转入原版储物箱。总数降回原上限仍可能占用扩展格。关闭扩容后再按原版上限取回，另存到空槽。",
       "首次读超额档保留原配置，检查插件已加载。F8 → 诊断可开关旧档备份，默认开启，独立于 F9。备份有条件且失败不会阻止保存，异常时切勿覆盖原档。"
     ],
@@ -17,7 +17,7 @@ window.MDF_MODS = [
       "Steam《绿色地狱》Windows 64 位普通版，暂不支持 VR。",
       "需另装 BepInEx 5 x64（Mono）。官方版本见 https://github.com/BepInEx/BepInEx/releases/tag/v5.4.23.2"
     ],
-    "description": "F7 → 攻略点，按存档选择模式，分别显示关键物资、蓝图、地标和事件。坐标来自社区资料，指向格中心，无法判断是否已拾取或解锁。F6 仍只高亮勾选的附近物资。F8 → 功能 → 生存与采集可打开耐久保护和昼夜调整。F9 开关助手。配图使用模拟数据，Windows 实际效果待验证。",
+    "description": "F7 → 攻略点，按存档选择模式，分别显示关键物资、蓝图、地标和事件。坐标来自社区资料，指向格中心，无法判断是否已拾取或解锁。F6 仍只高亮勾选的附近物资。F8 → 功能 → 生存与采集可开启装备耐久保护。画面与提示 → 可见度增强可选探索和建造两档，默认关闭。F9 开关助手。配图使用模拟数据，Windows 实际效果待验证。",
     "source": "https://github.com/madifeng/madifeng.github.io/tree/main/mods/source/greenhell-assistant",
     "images": [
       "files/greenhell-assistant/greenhell-assistant-90adbb3dbcc4898d.jpg",
@@ -27,6 +27,19 @@ window.MDF_MODS = [
       "files/greenhell-assistant/greenhell-assistant-0e9111541d7d4d25.png"
     ],
     "versions": [
+      {
+        "version": "0.4.1",
+        "date": "2026-12-18",
+        "compatibility": "Windows x64 · Steam 普通版 Build 21698250 · 0.4.1 已离线验证，待 Windows 实测",
+        "changes": [
+          "探索模式 · F8 → 功能 → 画面与提示 → 可见度增强。开启后选择「探索模式」。夜间逐渐增加暖色补光，模拟黄昏亮度，白天自动淡出。",
+          "建造模式 · F8 → 功能 → 画面与提示 → 可见度增强。选择「建造模式」。全天补光并适当减轻远处雾感，尽量接近正午的可见度。保留相机视角和物体遮挡。",
+          "移除昼夜时长调整 · 升级后自动生效。不再挂接时钟，旧版白天和夜晚倍率失效。新功能默认关闭，仅调节本机主相机画面。关闭可见度增强即可停用补光。"
+        ],
+        "download": "files/greenhell-assistant/greenhell-assistant-e422ab590afc4f53.zip",
+        "size": 95246,
+        "sha256": "e422ab590afc4f533b5f4663a8a0669a9dcff7ed4a8a72115890912e13099e44"
+      },
       {
         "version": "0.4.0",
         "date": "2026-12-18",

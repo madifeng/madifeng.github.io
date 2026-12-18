@@ -161,11 +161,14 @@ namespace GreenHellAssistant
                 case Feature.Durability:
                     Hint("保护手持工具、武器和已穿护甲的当前耐久，不修复已有损耗。");
                     Hint(WearStatus());break;
-                case Feature.DayNight:
-                    DurationRow("白天",dayPercent);
-                    DurationRow("夜晚",nightPercent);
-                    Hint("时长 100% 为原速，200% 持续两倍，50% 缩短一半。仅单人。世界时间相关的计时也可能变化。");
-                    Hint(ClockStatus());break;
+                case Feature.Visibility:
+                    GUILayout.BeginHorizontal();
+                    if(Chip("探索模式  /  夜间如黄昏",visibilityMode.Value==0))visibilityMode.Value=0;
+                    GUILayout.Space(6);
+                    if(Chip("建造模式  /  全天如正午",visibilityMode.Value==1))visibilityMode.Value=1;
+                    GUILayout.EndHorizontal();
+                    Hint("仅改变本机画面。探索模式在日落后逐渐补光，建造模式全天提亮并减轻远处雾感。");
+                    Hint(VisibilityStatus());break;
                 case Feature.Weight:Slide("负重上限 kg",capacity,50,500);break;
                 case Feature.Drop:
                     Hint(dropKey.Value+"  瞄准地面丢出一件。优先丢出背包里鼠标指过的物品，其次按下方 ID 选择。");
@@ -215,7 +218,7 @@ namespace GreenHellAssistant
             if(Chip("−",false,38))current=Math.Max(low,current-1);
             int n=Range(current,low,high);
             if(Chip("+",false,38))n=Math.Min(high,n+1);
-            if(n!=field.Value){field.Value=n;nextSlow=nextGfx=0;}
+            if(n!=field.Value){field.Value=n;nextSlow=0;}
             GUILayout.EndHorizontal();
             GUILayout.Space(8);
         }
@@ -293,7 +296,7 @@ namespace GreenHellAssistant
             GUILayout.Label("玩家 "+(player?"已读取":"等待存档")+"    摄像机 "+(cam?"就绪":"未读取")+"    自定义地图 "+(mapImage?"已读取":"未加载"),Wrap);
             GUILayout.Label("匹配资源 "+hits.Count+"    已扩展搬运对象 "+extra.Count+"    注册配方 "+(changes.Count/2)+"    队友 "+allies.Count,Wrap);
             GUILayout.Label(WearStatus(),Wrap);
-            GUILayout.Label(ClockStatus(),Wrap);
+            GUILayout.Label(VisibilityStatus(),Wrap);
             GUILayout.Label(LoadReport(),Wrap);
             GUILayout.Label(BackupReport(),Wrap);
             if(Switch("读写前备份旧档（独立于 F9）",saveCopies.Value)){

@@ -75,7 +75,7 @@ internal partial class Verify {
         Check(pe.HasMetadata&&(pe.PEHeaders.CorHeader.Flags&CorFlags.ILOnly)!=0,"IL");
         var md=pe.GetMetadataReader();
         var asm=md.GetAssemblyDefinition();
-        Check(md.GetString(asm.Name)=="GreenHellAssistant"&&asm.Version.ToString()=="0.4.0.0","identity");
+        Check(md.GetString(asm.Name)=="GreenHellAssistant"&&asm.Version.ToString()=="0.4.1.0","identity");
         var refs=md.AssemblyReferences.Select(r=>md.GetString(md.GetAssemblyReference(r).Name)).ToArray();
         Check(new[]{"BepInEx","0Harmony","UnityEngine.CoreModule","UnityEngine.IMGUIModule"}.All(refs.Contains)&&!refs.Contains("Assembly-CSharp"),"references");
         Check(!refs.Contains("netstandard") && refs.Contains("mscorlib") && refs.Contains("System.Core"),"Windows Mono references");
@@ -97,7 +97,10 @@ internal partial class Verify {
         var blob=md.GetBlobReader(order.Value);
         Check(blob.ReadUInt16()==1 && blob.ReadInt32()==30000,"cursor execution order");
         var methods=pl.GetMethods().Select(r=>md.GetString(md.GetMethodDefinition(r).Name)).ToArray();
-        foreach(string m in "Awake Update LateUpdate OnGUI OnDestroy Tree TreeDone RegisterSaveGuard ObserveSaveStart ObserveLoadStart ResolveSavedSlot PrepareStack PrepareHand ExtendedInUse RestoreBoost CapacityRow CapacitySettings RegisterHarvest Expand CheckHand AfterFreeSlot PrepareBamboo RefreshBamboo AfterCanAttach BeforeMaterialInsert ObserveInsert RopeDestination AfterSearch NewMaterialSlot MiniSettings SaveDiagnostic InspectContracts ScanMaterials Resize GrowRow CheckFresh Relax MarkDeath ApplyRecipes KeepBag Scan Team Health Atlas Finder Care Overlay Weight Restore MiniMap MinimapScan Travel RouteRow SetGrid CampPage RegisterCamp StashItems Fetch SortPack RegisterRefund RefundRolls SmallHud GuidePanel GuideDetails ClockBegin ClockEnd RegisterClock RegisterGear GearDamage GearDecay MapSites ScanFauna DrawMark ShowLayers RegisterVines VineTaken RegisterExtras DropFromBackpack PickDropItem RememberDropTarget ExtrasSummary".Split(" "))Check(methods.Contains(m),"method "+m);
+        Check(!methods.Any(m=>m=="RegisterClock"||m=="ClockBegin"||m=="ClockEnd"||m=="DurationRow"),"no duration hook");
+        Check(!md.MemberReferences.Select(h=>md.GetString(md.GetMemberReference(h).Name)).Contains("set_timeScale"),"no timescale writes");
+        Check(Plugin.Choices[5].Contains(Plugin.Feature.Visibility)&&!Enum.GetNames<Plugin.Feature>().Contains("DayNight"),"local display option only");
+        foreach(string m in "Awake Update LateUpdate OnGUI OnDestroy Tree TreeDone RegisterSaveGuard ObserveSaveStart ObserveLoadStart ResolveSavedSlot PrepareStack PrepareHand ExtendedInUse RestoreBoost CapacityRow CapacitySettings RegisterHarvest Expand CheckHand AfterFreeSlot PrepareBamboo RefreshBamboo AfterCanAttach BeforeMaterialInsert ObserveInsert RopeDestination AfterSearch NewMaterialSlot MiniSettings SaveDiagnostic InspectContracts ScanMaterials Resize GrowRow CheckFresh Relax MarkDeath ApplyRecipes KeepBag Scan Team Health Atlas Finder Care Overlay Weight Restore MiniMap MinimapScan Travel RouteRow SetGrid CampPage RegisterCamp StashItems Fetch SortPack RegisterRefund RefundRolls SmallHud GuidePanel GuideDetails PrepareVisibility BindVisibility UnbindVisibility BeforeView AfterView RestoreLight RegisterGear GearDamage GearDecay MapSites ScanFauna DrawMark ShowLayers RegisterVines VineTaken RegisterExtras DropFromBackpack PickDropItem RememberDropTarget ExtrasSummary".Split(" "))Check(methods.Contains(m),"method "+m);
         Console.WriteLine($"PASS {n} offline assertions | {known} preset resources / {Rules.Groups.Length} groups | {Rules.Advice.Count} game hints | {Rules.Recipes.Length} recipes | GreenHellAssistant {asm.Version}");
         Console.WriteLine("C# rules, mock field changes and PE metadata only. No running Unity, Steam or multiplayer session.");
     }

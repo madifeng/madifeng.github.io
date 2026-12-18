@@ -87,29 +87,5 @@ namespace GreenHellAssistant
             var val=Game.Read(owner,key);
             if((val is double||val is float)&&Convert.ToDouble(val)>=0)Game.Write(owner,key,Convert.ToDouble(val)+dt);
         }
-        bool adjusted;
-        float ambient0,reflect0;Color color0;UnityEngine.Light sun;float sunBase;
-        void RestoreLight(){
-            if(!adjusted)return;
-            RenderSettings.ambientIntensity=ambient0;RenderSettings.reflectionIntensity=reflect0;
-            RenderSettings.ambientLight=color0;
-            if(sun)sun.intensity=sunBase;
-            adjusted=false;
-        }
-        void Light(){
-            if(!On(Feature.Color)){RestoreLight();return;}
-            if(sun!=RenderSettings.sun)RestoreLight();
-            if(!adjusted){
-                sun=RenderSettings.sun;if(sun)sunBase=sun.intensity;
-                ambient0=RenderSettings.ambientIntensity;reflect0=RenderSettings.reflectionIntensity;
-                color0=RenderSettings.ambientLight;adjusted=true;
-            }
-            float gain=brightness.Value*.01f;
-            RenderSettings.ambientIntensity=ambient0*gain;
-            RenderSettings.reflectionIntensity=reflect0*contrast.Value*.01f;
-            Color tint=Color.LerpUnclamped(Color.white*color0.grayscale,color0,saturation.Value*.01f)*gain;
-            tint.a=color0.a;RenderSettings.ambientLight=tint;
-            if(sun)sun.intensity=sunBase*gain*contrast.Value*.01f;
-        }
     }
 }

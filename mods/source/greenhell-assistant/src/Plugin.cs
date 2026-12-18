@@ -8,7 +8,7 @@ using HarmonyLib;
 using UnityEngine;
 namespace GreenHellAssistant
 {
-    [BepInPlugin(Id,"GreenHell Assistant","0.4.0")]
+    [BepInPlugin(Id,"GreenHell Assistant","0.4.1")]
     [BepInProcess("GH.exe")]
     // Run the existing cursor unlock in Update and LateUpdate after the game's UI.
     [DefaultExecutionOrder(30000)]
@@ -29,7 +29,7 @@ namespace GreenHellAssistant
         internal bool On(Feature f)=>options[Feature.Master].Value&&options[f].Value;
         Component player;
         Camera cam;
-        float nextScan,nextSlow,nextGfx;
+        float nextScan,nextSlow;
         bool wasRunning;
         string message="";
         float until;
@@ -58,8 +58,7 @@ namespace GreenHellAssistant
             RestoreBoost(options[Feature.Haul],multiplier);
             RestoreBoost(options[Feature.Materials],materialScale);
             guideMode=Num("GuideMode",0,0,2);
-            dayPercent=Num("DayDurationPercent",100,25,400);
-            nightPercent=Num("NightDurationPercent",100,25,400);
+            visibilityMode=Num("VisibilityMode",0,0,1);
             capacity=Num("BackpackKg",150,50,500);radius=Num("SearchMeters",35,5,100);
             brightness=Num("Brightness",110,70,155);saturation=Num("Saturation",108,60,150);contrast=Num("Contrast",105,70,130);
             wanted=Config.Bind("Finder","SelectedIds","","Comma separated selected resources");
@@ -84,7 +83,7 @@ namespace GreenHellAssistant
             Safe("丢包接口",RegisterExtras);Safe("采绳接口",RegisterVines);
             Safe("营地接口",RegisterCamp);
             Safe("装备耐久",RegisterGear);
-            Safe("昼夜时长",RegisterClock);
+            Safe("本机画面",BindVisibility);
             Safe("拆除接口",RegisterRefund);
             checks.Add("背包 "+Game.Validate("InventoryBackpack","m_MaxWeight"));
             checks.Add("搬运 "+Game.Validate("HeavyObject","m_DummiesToAttach"));
@@ -97,7 +96,7 @@ namespace GreenHellAssistant
             checks.Add("疾病 "+(Game.Method("PlayerDiseasesModule","GetAllDiseases",0)!=null?"已匹配":"未匹配"));
             checks.Add("地图定位 "+(Game.T("Player")!=null?"已识别玩家类型":"未匹配"));
             foreach(string s in checks)Logger.LogInfo(s);
-            Logger.LogInfo("GreenHell Assistant 0.4.0 | target Steam 21698250 | Unity "+Application.unityVersion+" | F8 menu");
+            Logger.LogInfo("GreenHell Assistant 0.4.1 | target Steam 21698250 | Unity "+Application.unityVersion+" | F8 menu");
             Safe("地图文件",LoadLocal);
             Safe("接口类型",InspectContracts);
             SaveDiagnostic();
@@ -112,15 +111,18 @@ namespace GreenHellAssistant
             }else{
                 if(!On(Feature.Weight))UndoWeight();
                 if(!On(Feature.Craft))UndoRecipes();
-                if(!On(Feature.Color))RestoreLight();
+                if(f==Feature.Color||f==Feature.Visibility)RestoreLight();
                 if(f==Feature.Haul||f==Feature.Materials)Safe("同步搬运",()=>ReduceSlots());
                 if(!On(Feature.History))memory.Clear();
                 if(GuideSwitch(f))ClearPlaces();
                 if(f==Feature.Animal||f==Feature.Risk)wildlife.Clear();
             }
-            nextSlow=nextScan=nextGfx=0;
+            nextSlow=nextScan=0;
         }
         void Update(){
+            // A disabled camera or render error can cancel onPostRender.
+            if(lightFrame)Safe("恢复画面",RestoreLight);
+            if(player&&On(Feature.Visibility))Safe("可见度",PrepareVisibility);
             if(Input.GetKeyDown(allKey.Value)){Toggle(Feature.Master);Flash(On(Feature.Master)?"助手已启用":"助手已关闭 · "+allKey.Value+" 恢复");return;}
             if(!On(Feature.Master)){
                 if((extra.Count!=0||rows.Count!=0)&&Time.unscaledTime>=nextSlow){
@@ -157,7 +159,6 @@ namespace GreenHellAssistant
                     Safe("角色",Life);
                 }
             }
-            if(player&&now>=nextGfx){nextGfx=now+1.4f;Safe("画面",Light);}
         }
         void LateUpdate(){
             if(page!=0){Cursor.lockState=CursorLockMode.None;Cursor.visible=true;}
@@ -184,6 +185,7 @@ namespace GreenHellAssistant
         void OnDisable(){if(Active==this){SaveDiagnostic();Close();Restore();}}
         void OnDestroy(){
             if(Active!=this)return;
+            Safe("移除本机画面",UnbindVisibility);
             Restore();harmony?.UnpatchSelf();Active=null;
             foreach(var t in symbols.Values)if(t)Destroy(t);symbols.Clear();
             if(pointer)Destroy(pointer);if(chinese)Destroy(chinese);if(mapImage)Destroy(mapImage);
