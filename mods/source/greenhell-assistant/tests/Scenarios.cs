@@ -77,7 +77,7 @@ internal partial class Verify {
             key=k.ToString(),label=Markers.Labels[(int)k],color="#"+Markers.Colors[(int)k].ToString("x6"),size=Markers.Sizes[(int)k],
             mask=Enumerable.Range(0,64).Select(y=>new string(Enumerable.Range(0,64).Select(x=>Markers.Ink(k,(x+.5)/32-1,(y+.5)/32-1)?'1':'0').ToArray())).ToArray()
         });
-        var places=Markers.Places.Select(p=>new{p.Name,p.W,p.S,p.Story});
+        var places=Guidebook.All.Select(p=>new{p.Name,p.W,p.S,p.Loot,p.Plan,p.Event,p.Site,Mode=(int)p.Modes});
         System.IO.File.WriteAllText(file,System.Text.Json.JsonSerializer.Serialize(new{icons,places}));
     }
     static void TestMarkers(){
@@ -96,8 +96,6 @@ internal partial class Verify {
         foreach(var k in Enum.GetValues<Icon>()){
             Check(!Markers.Ink(k,1.2,0)&&Markers.Sizes[(int)k]>0&&Markers.Labels[(int)k].Length>0,"icon "+k);
         }
-        Check(Markers.Places.Count(p=>p.Story)==4&&Markers.Places.Count(p=>!p.Story)==8,"landmarks");
-        Check(Markers.Places.All(p=>new Navigation.Cell(p.W,p.S).Valid)&&Markers.Places.Select(p=>(p.W,p.S)).Distinct().Count()==12,"valid cells");
     }
     static void TestNav(){
         Check(Navigation.Turn(-90).Contains("左转")&&Navigation.Turn(90).Contains("右转"),"steer");

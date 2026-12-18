@@ -4,7 +4,7 @@ window.MDF_MODS = [
     "title": "GreenHell Assistant",
     "game": "Green Hell",
     "type": "生存辅助",
-    "summary": "0.3.9 重排 F8 功能面板，分六组调整开关和参数。搬运与背包分别预选 2～10 倍。超额物资存读档未验证，请先独立备份，勿覆盖主档。",
+    "summary": "0.4.0 增加分模式攻略点、装备不耗耐久和单人昼夜时长。新功能默认关闭。超额物资存读档未验证，请先独立备份，勿覆盖主档。",
     "install": [
       "退出游戏，先把 Steam 安装目录下 userdata/\u003c账号编号>/815370/remote 整个目录复制到 Steam 以外的位置。Steam 库中右键 Green Hell，选择管理 → 浏览本地文件，找到 GH.exe。",
       "首次安装请将官方 BepInEx_win_x64_5.4.23.2.zip 解压到 GH.exe 同级，启动到主菜单后退出。已有可用的 BepInEx 5 x64 可跳过。",
@@ -17,15 +17,29 @@ window.MDF_MODS = [
       "Steam《绿色地狱》Windows 64 位普通版，暂不支持 VR。",
       "需另装 BepInEx 5 x64（Mono）。官方版本见 https://github.com/BepInEx/BepInEx/releases/tag/v5.4.23.2"
     ],
-    "description": "F6 选择要找的物资，绿色小方块只标所选。F7 → 图层可以筛选动物，查找地标和剧情地点，也能直接在助手地图上标记营地、水源、洞穴和事件。白箭头表示朝向，金线指向目的地。在 F8 → 功能 → 小地图调整尺寸、距离和透明度。顶部可切到生存、营地或诊断。F9 开关整个助手。原版 M 地图保留。配图使用模拟数据。动物仅限已加载且能识别的个体，地点取攻略坐标格中心，无法判断事件进度。",
+    "description": "F7 → 攻略点，按存档选择模式，分别显示关键物资、蓝图、地标和事件。坐标来自社区资料，指向格中心，无法判断是否已拾取或解锁。F6 仍只高亮勾选的附近物资。F8 → 功能 → 生存与采集可打开耐久保护和昼夜调整。F9 开关助手。配图使用模拟数据，Windows 实际效果待验证。",
     "source": "https://github.com/madifeng/madifeng.github.io/tree/main/mods/source/greenhell-assistant",
     "images": [
       "files/greenhell-assistant/greenhell-assistant-90adbb3dbcc4898d.jpg",
+      "files/greenhell-assistant/greenhell-assistant-965231ccbf390530.png",
       "files/greenhell-assistant/greenhell-assistant-e46c7698724ac650.png",
       "files/greenhell-assistant/greenhell-assistant-06e37898fa4792bb.jpg",
       "files/greenhell-assistant/greenhell-assistant-0e9111541d7d4d25.png"
     ],
     "versions": [
+      {
+        "version": "0.4.0",
+        "date": "2026-12-18",
+        "compatibility": "Windows x64 · Steam 普通版 Build 21698250 · 0.4.0 已离线验证，待 Windows 实测",
+        "changes": [
+          "分模式攻略点 · F7 → 攻略点。选生存、剧情或亚马逊之魂，开启关键物资、蓝图、地标或事件，搜索名称后点导航。40 个坐标格均为参考，剧情默认隐藏。",
+          "装备不耗耐久 · F8 → 功能 → 生存与采集。打开「装备不耗耐久」尝试保护当前手持或装备的工具、武器及已穿护甲。保留现有耐久，关闭恢复原版损耗。",
+          "昼夜时长 · F8 → 功能 → 生存与采集。开启后分别调整白天和夜晚，25%～400%，默认各 100%。白天 200%、夜晚 50% 表示白天延长一倍、夜晚减半。限确认单人模式。"
+        ],
+        "download": "files/greenhell-assistant/greenhell-assistant-d5f1192852dfa50d.zip",
+        "size": 94726,
+        "sha256": "d5f1192852dfa50d7a640342b68d51a9c9ea8fe9fdcc8e68fbefe8d5ffd0e5f8"
+      },
       {
         "version": "0.3.9",
         "date": "2026-12-18",

@@ -8,7 +8,7 @@ using HarmonyLib;
 using UnityEngine;
 namespace GreenHellAssistant
 {
-    [BepInPlugin(Id,"GreenHell Assistant","0.3.9")]
+    [BepInPlugin(Id,"GreenHell Assistant","0.4.0")]
     [BepInProcess("GH.exe")]
     // Run the existing cursor unlock in Update and LateUpdate after the game's UI.
     [DefaultExecutionOrder(30000)]
@@ -57,6 +57,9 @@ namespace GreenHellAssistant
             materialScale=Num("MaterialMultiplier",Rules.MinBoost,1,Rules.MaxBoost);
             RestoreBoost(options[Feature.Haul],multiplier);
             RestoreBoost(options[Feature.Materials],materialScale);
+            guideMode=Num("GuideMode",0,0,2);
+            dayPercent=Num("DayDurationPercent",100,25,400);
+            nightPercent=Num("NightDurationPercent",100,25,400);
             capacity=Num("BackpackKg",150,50,500);radius=Num("SearchMeters",35,5,100);
             brightness=Num("Brightness",110,70,155);saturation=Num("Saturation",108,60,150);contrast=Num("Contrast",105,70,130);
             wanted=Config.Bind("Finder","SelectedIds","","Comma separated selected resources");
@@ -80,6 +83,8 @@ namespace GreenHellAssistant
             Safe("注册接口",Register);Safe("伐木与搬运",RegisterHarvest);Safe("动物图层",SetupLayers);
             Safe("丢包接口",RegisterExtras);Safe("采绳接口",RegisterVines);
             Safe("营地接口",RegisterCamp);
+            Safe("装备耐久",RegisterGear);
+            Safe("昼夜时长",RegisterClock);
             Safe("拆除接口",RegisterRefund);
             checks.Add("背包 "+Game.Validate("InventoryBackpack","m_MaxWeight"));
             checks.Add("搬运 "+Game.Validate("HeavyObject","m_DummiesToAttach"));
@@ -92,7 +97,7 @@ namespace GreenHellAssistant
             checks.Add("疾病 "+(Game.Method("PlayerDiseasesModule","GetAllDiseases",0)!=null?"已匹配":"未匹配"));
             checks.Add("地图定位 "+(Game.T("Player")!=null?"已识别玩家类型":"未匹配"));
             foreach(string s in checks)Logger.LogInfo(s);
-            Logger.LogInfo("GreenHell Assistant 0.3.9 | target Steam 21698250 | Unity "+Application.unityVersion+" | F8 menu");
+            Logger.LogInfo("GreenHell Assistant 0.4.0 | target Steam 21698250 | Unity "+Application.unityVersion+" | F8 menu");
             Safe("地图文件",LoadLocal);
             Safe("接口类型",InspectContracts);
             SaveDiagnostic();
@@ -110,7 +115,7 @@ namespace GreenHellAssistant
                 if(!On(Feature.Color))RestoreLight();
                 if(f==Feature.Haul||f==Feature.Materials)Safe("同步搬运",()=>ReduceSlots());
                 if(!On(Feature.History))memory.Clear();
-                if(f==Feature.Sites||f==Feature.Story)UpdatePlaces(f);
+                if(GuideSwitch(f))ClearPlaces();
                 if(f==Feature.Animal||f==Feature.Risk)wildlife.Clear();
             }
             nextSlow=nextScan=nextGfx=0;
@@ -129,7 +134,7 @@ namespace GreenHellAssistant
             else if(page!=0&&Input.GetKeyDown(KeyCode.Escape))Close();
             if(page==0&&player&&On(Feature.Stash)&&Input.GetKeyDown(stashKey.Value))Safe("同类入箱",StashItems);
             if(page==0&&player&&On(Feature.Drop)){Safe("丢包记忆",RememberDropTarget);if(Input.GetKeyDown(dropKey.Value))Safe("快捷丢包",DropFromBackpack);}
-            if(player){Safe("营地",UpdateCamp);if(On(Feature.Sites)||On(Feature.Story))Safe("地点",MapSites);}
+            if(player){Safe("营地",UpdateCamp);if(Layers!=0)Safe("地点",MapSites);}
             if(page!=0){Cursor.visible=true;Cursor.lockState=CursorLockMode.None;}
             float now=Time.unscaledTime;
             if(now>=nextReport){nextReport=now+10;SaveDiagnostic();}

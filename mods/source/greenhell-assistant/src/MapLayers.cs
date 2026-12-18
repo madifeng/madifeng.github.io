@@ -15,7 +15,7 @@ namespace GreenHellAssistant {
         int siteIndex;
         float nextSiteCheck;
         string siteMessage="";
-        static Icon TypeOf(Dot d)=>d.Key=="risk"?Icon.Risk:d.Key=="animal"?Icon.Animal:d.Key=="story"?Icon.Event:d.Key=="site"?Icon.Site:Markers.ForPin(d.Name);
+        Icon TypeOf(Dot d)=>mapped.TryGetValue(d,out var p)?p.Symbol(p.Visible(Edition,Layers)):d.Key=="risk"?Icon.Risk:d.Key=="animal"?Icon.Animal:d.Key=="story"?Icon.Event:d.Key=="site"?Icon.Site:Markers.ForPin(d.Name);
         static Color InkColor(Icon k){
             int n=Markers.Colors[(int)k];
             return new Color(((n>>16)&255)/255f,((n>>8)&255)/255f,(n&255)/255f,1);
@@ -46,18 +46,6 @@ namespace GreenHellAssistant {
             foreach(var group in Markers.Groups)types[group.Key]=Config.Bind("Wildlife",group.Key,true,group.Label);
             checks.Add("活动动物 "+Game.Validate("AIs.AIManager","m_ActiveAIs"));
         }
-        void UpdatePlaces(Feature f){
-            if(!On(f)){
-                string key=f==Feature.Sites?"site":"story";
-                if(target?.Key==key){target=null;clipInfo="";}
-                sites.RemoveAll(d=>d.Key==key);
-            }
-            siteIndex=0;nextSiteCheck=0;siteMessage="";
-        }
-        void ClearPlaces(){
-            if(sites.Contains(target))target=null;
-            sites.Clear();siteIndex=0;nextSiteCheck=0;siteMessage="";
-        }
         void ScanFauna(){
             wildlife.Clear();scanned.Clear();
             if((!On(Feature.Risk)&&!On(Feature.Animal))||(!On(Feature.Mini)&&page!=2))return;
@@ -73,21 +61,8 @@ namespace GreenHellAssistant {
         bool Current(Dot d){
             return d.Obj&&d.Obj.gameObject.activeInHierarchy&&On(d.Key=="risk"?Feature.Risk:Feature.Animal);
         }
-        void MapSites(){
-            if(!(On(Feature.Sites)||On(Feature.Story))||!(On(Feature.Mini)||page==2||page==8))return;
-            if(siteIndex>=Markers.Places.Length||Time.unscaledTime<nextSiteCheck)return;
-            var pos=player.transform.position;
-            var check=ReadCell(pos.x,pos.z);object[] gpsArgs={0,0};Game.Call(player,"GetGPSCoordinates",gpsArgs);
-            if(!check.Valid||!Equals(gpsArgs[0],check.W)||!Equals(gpsArgs[1],check.S)){
-                siteMessage="未能核对手表坐标，保留手动标点";nextSiteCheck=Time.unscaledTime+8;return;
-            }
-            // At most one grid conversion per frame, once per scene or layer change.
-            var place=Markers.Places[siteIndex++];
-            if(On(place.Story?Feature.Story:Feature.Sites)&&!sites.Any(d=>d.Name.StartsWith(place.Name+" "))&&Navigation.Resolve(ReadCell,pos.x,pos.z,place.W,place.S,out float x,out float z))
-                sites.Add(new Dot(new Vector3(x,0,z),place.Name+" "+place.W+"W "+place.S+"S",place.Story?"story":"site"));
-            siteMessage="已定位 "+sites.Count+" / "+Markers.Places.Count(a=>On(a.Story?Feature.Story:Feature.Sites))+" 个参考地点";
-        }
         void ShowLayers(){
+            if(Chip("攻略点   /   按模式搜物资、蓝图和事件")){Panel(9);return;}
             MiniSettings();
             Title("地图图例    /    小地图和 F7 共用");
             for(int i=0;i<Markers.Labels.Length;i+=3){
@@ -109,19 +84,6 @@ namespace GreenHellAssistant {
                 }
             }
             GUILayout.Label("红点用于提醒靠近时要留意的物种，不表示动物正在攻击。队友显示需开启“队友常显与距离”。",Wrap);
-            Title("参考地点   ·   默认关闭，剧情层包含剧透");
-            foreach(var f in new[]{Feature.Sites,Feature.Story})
-                if(GUILayout.Button(names[(int)f]+"   "+(On(f)?"已开":"已关"),GUILayout.Height(28)))Toggle(f);
-            GUILayout.Label("参考地点指向攻略坐标格中心，可能与不同模式的实际位置有偏差。事件星号表示剧情相关位置或你的标记，无法判断事件是否已触发。",Wrap);
-            if(player&&(On(Feature.Sites)||On(Feature.Story))){
-                GUILayout.Label(siteMessage,Wrap);
-                foreach(var place in sites){
-                    if(GUILayout.Button(place.Name+"    ·    "+(int)Distance(place)+" m")){
-                        if(!On(Feature.Route))Toggle(Feature.Route);SelectPoint(place);Panel(2);
-                    }
-                }
-                if(GUILayout.Button("重新定位"))ClearPlaces();
-            }
             if(GUILayout.Button("返回地图"))Panel(2);
         }
     }

@@ -115,6 +115,7 @@ namespace GreenHellAssistant
             if(GUILayout.Button("居中"))follow=true;
             if(On(Feature.MapItems)){if(GUILayout.Button(layers[paint])){paint=(paint+1)%3;nextScan=0;}}
             if(On(Feature.Route)&&GUILayout.Button("落点 · "+pinTitles[kind]))kind=(kind+1)%pinTitles.Length;
+            if(GUILayout.Button("攻略点"))Panel(9);
             if(GUILayout.Button("图层"))Panel(8);
             if(GUILayout.Button("攻略地图"))page=5;
             GUILayout.EndHorizontal();
@@ -135,6 +136,7 @@ namespace GreenHellAssistant
                     ev.Use();
                 }
             }
+            string guideText=GuideDetails(Aim);
             GUI.BeginGroup(r);
             try{
                 Rect bounds=new Rect(0,0,r.width,r.height);
@@ -172,9 +174,11 @@ namespace GreenHellAssistant
                     if(bounds.Contains(q))Arrow(q,Mathf.Atan2(dir.x,dir.z)*Mathf.Rad2Deg,22,Color.white);
                 }
                 Tag(85,18,(north.Length>0?"北 "+north+"   ":"")+"每格 "+grid+" m",Color.white,12);
+                if(hover!=null&&mapped.ContainsKey(hover))guideText=GuideDetails(hover);
                 if(hover!=null)Tag(Mathf.Clamp(mouse.x,90,r.width-90),Mathf.Clamp(mouse.y+30,16,r.height-16),hover.Name+" · "+(int)Distance(hover)+" m",Gold);
             }finally{GUI.EndGroup();}
-            GUILayout.Label((On(Feature.Position)?(gps.Length>0?gps:"X "+(int)player.transform.position.x+"  Z "+(int)player.transform.position.z)+"   ":"")+"左键标记或选点 · 右键拖动 · 滚轮缩放   绿为所选，灰为历史，物资仅限已加载区域");
+            if(guideText.Length>0)GUILayout.Label(guideText,Wrap);
+            else GUILayout.Label((On(Feature.Position)?(gps.Length>0?gps:"X "+(int)player.transform.position.x+"  Z "+(int)player.transform.position.z)+"   ":"")+"左键标记或选点 · 右键拖动 · 滚轮缩放   绿为所选，灰为历史，物资仅限已加载区域");
             GUILayout.BeginHorizontal();
             if(Aim!=null&&GUILayout.Button("取消跟踪"))target=null;
             if(Aim!=null&&!sites.Contains(Aim)&&GUILayout.Button("删除选中")){if(target==deathDot)deathDot=null;else pins.Remove(target);target=null;SavePins();}

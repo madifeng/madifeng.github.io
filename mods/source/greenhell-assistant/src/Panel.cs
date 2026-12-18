@@ -143,7 +143,11 @@ namespace GreenHellAssistant
                 }
                 if(section==0&&(On(Feature.Haul)||On(Feature.Materials)||loadAlerts>0))Hint(BackupReport()+" · 详见诊断");
                 if(section==2&&Chip("打开营地  /  蓝图缺料与取材"))Panel(7);
-                if(section==3&&Chip("打开图层  /  筛选动物与地点"))Panel(8);
+                if(section==3){
+                    if(Chip("攻略点   /   切换游戏模式、查找物资和蓝图"))Panel(9);
+                    GUILayout.Space(6);
+                    if(Chip("图层   /   动物与图例"))Panel(8);
+                }
             }finally{GUILayout.EndScrollView();GUILayout.EndHorizontal();}
             GUILayout.Space(8);
             GUILayout.BeginHorizontal();
@@ -154,6 +158,14 @@ namespace GreenHellAssistant
         }
         void DetailFor(Feature f){
             switch(f){
+                case Feature.Durability:
+                    Hint("保护手持工具、武器和已穿护甲的当前耐久，不修复已有损耗。");
+                    Hint(WearStatus());break;
+                case Feature.DayNight:
+                    DurationRow("白天",dayPercent);
+                    DurationRow("夜晚",nightPercent);
+                    Hint("时长 100% 为原速，200% 持续两倍，50% 缩短一半。仅单人。世界时间相关的计时也可能变化。");
+                    Hint(ClockStatus());break;
                 case Feature.Weight:Slide("负重上限 kg",capacity,50,500);break;
                 case Feature.Drop:
                     Hint(dropKey.Value+"  瞄准地面丢出一件。优先丢出背包里鼠标指过的物品，其次按下方 ID 选择。");
@@ -267,6 +279,8 @@ namespace GreenHellAssistant
         }
         void References(){
             Title("地图资料");
+            if(Chip("打开攻略点  /  物资、蓝图、事件")){Panel(9);return;}
+            if(GUILayout.Button("查看 Steam 社区蓝图位置指南 ↗"))Application.OpenURL("https://steamcommunity.com/sharedfiles/filedetails/?id=2414461324");
             GUILayout.Label("原版 M 地图保持原样。F7 打开独立地图。可直接点选或输入 W、S 导航至目标格中心。出发时点“记为营地”，返程点“返回营地”。黄色为直线方向，路线不会自动绕开悬崖和河流。小点只代表游戏已经加载的物资。选择“全部物资”不改变视野过滤。历史仅记录本局探索过的位置，可能已经采空。",Wrap);
             if(GUILayout.Button("在浏览器查看 Steam 中文地图攻略 ↗"))Application.OpenURL("https://steamcommunity.com/sharedfiles/filedetails/?id=3707290096&l=schinese");
             if(GUILayout.Button("在浏览器查看 Steam 多区域交互地图指南 ↗"))Application.OpenURL("https://steamcommunity.com/sharedfiles/filedetails/?id=3668523366");
@@ -278,6 +292,8 @@ namespace GreenHellAssistant
             Title("接口检测 · 已挂接只表示找到方法，具体效果需实机确认");
             GUILayout.Label("玩家 "+(player?"已读取":"等待存档")+"    摄像机 "+(cam?"就绪":"未读取")+"    自定义地图 "+(mapImage?"已读取":"未加载"),Wrap);
             GUILayout.Label("匹配资源 "+hits.Count+"    已扩展搬运对象 "+extra.Count+"    注册配方 "+(changes.Count/2)+"    队友 "+allies.Count,Wrap);
+            GUILayout.Label(WearStatus(),Wrap);
+            GUILayout.Label(ClockStatus(),Wrap);
             GUILayout.Label(LoadReport(),Wrap);
             GUILayout.Label(BackupReport(),Wrap);
             if(Switch("读写前备份旧档（独立于 F9）",saveCopies.Value)){

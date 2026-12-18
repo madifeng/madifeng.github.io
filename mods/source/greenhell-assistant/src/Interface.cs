@@ -87,7 +87,7 @@ namespace GreenHellAssistant
                 GUILayout.BeginHorizontal();
                 GUILayout.Space(16);
                 GUILayout.Label("GreenHell Assistant",brand,GUILayout.Width(225),GUILayout.Height(40));
-                if(w>=720)GUILayout.Label("v0.3.9",muted,GUILayout.Width(72),GUILayout.Height(40));
+                if(w>=720)GUILayout.Label("v0.4.0",muted,GUILayout.Width(72),GUILayout.Height(40));
                 GUILayout.FlexibleSpace();
                 bool power=Switch(allKey.Value+"  总开关",On(Feature.Master),155);
                 GUILayout.Space(8);
@@ -116,7 +116,7 @@ namespace GreenHellAssistant
                 scroll=GUILayout.BeginScrollView(scroll);
                 try{
                     if(page==3)Finder();else if(page==4)Care();else if(page==5)References();
-                    else if(page==6)Diagnostics();else if(page==7)CampPage();else if(page==8)ShowLayers();
+                    else if(page==6)Diagnostics();else if(page==7)CampPage();else if(page==8)ShowLayers();else if(page==9)GuidePanel();
                 }finally{GUILayout.EndScrollView();}
             }finally{GUILayout.EndArea();}
         }

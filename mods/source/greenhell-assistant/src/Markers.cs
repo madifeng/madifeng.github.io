@@ -2,11 +2,11 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 namespace GreenHellAssistant {
-    internal enum Icon {Supply, Friend, Risk, Animal, Death, Home, Water, Site, Event, Stash, Pin, Goal}
+    internal enum Icon {Supply, Friend, Risk, Animal, Death, Home, Water, Site, Event, Stash, Pin, Goal, Cache, Blueprint}
     internal static class Markers {
-        internal static readonly string[] Labels={"所选物资","队友","危险动物","普通动物","上次死亡","营地","水源","特殊地点","剧情或事件","物资点","普通标记","导航目标"};
-        internal static readonly int[] Colors={0xcafa83,0x66dbff,0xff504e,0xffb15e,0xfff5ef,0xfff4cb,0x38ebd9,0xcfa4ff,0xff91d9,0xcafa83,0xe6ede7,0xffd45b};
-        internal static readonly int[] Sizes={5,11,8,8,11,13,11,12,13,9,8,9};
+        internal static readonly string[] Labels={"所选物资","队友","危险动物","普通动物","上次死亡","营地","水源","特殊地点","剧情或事件","物资点","普通标记","导航目标","关键物资","蓝图解锁点"};
+        internal static readonly int[] Colors={0xcafa83,0x66dbff,0xff504e,0xffb15e,0xfff5ef,0xfff4cb,0x38ebd9,0xcfa4ff,0xff91d9,0xcafa83,0xe6ede7,0xffd45b,0x4ee6cf,0x72afff};
+        internal static readonly int[] Sizes={5,11,8,8,11,13,11,12,13,9,8,9,13,14};
         internal static Icon ForPin(string label){
             if(label.StartsWith("营地"))return Icon.Home;
             if(label.StartsWith("水源"))return Icon.Water;
@@ -33,6 +33,8 @@ namespace GreenHellAssistant {
                     double inner=.48;
                     return Math.Sqrt(r)*(Math.Sin(theta)+inner*Math.Sin(sector-theta))<=inner*Math.Sin(sector);
                 }
+                case Icon.Cache:return v<.76&&(u>.69||v>.49||Math.Abs(y+.14)<.11||u<.17&&v<.31);
+                case Icon.Blueprint:return u<.79&&x-y<1.22&&(u>.55||v>.78||u<.4&&(Math.Abs(y+.16)<.1||Math.Abs(y-.32)<.1)||x>.06&&y<-.34&&(x<.26||y>-.52));
                 case Icon.Stash:return Math.Max(u,v)>.51;
                 case Icon.Pin:return u+v<=1&&u+v>=.45;
                 default:return true;
@@ -80,17 +82,6 @@ namespace GreenHellAssistant {
                 case "GoliathBirdEater":case "BrasilianWanderingSpider":case "BrazilianWanderingSpider":return "蜘蛛";
                 default:return g.Label;
             }
-        }
-        internal static readonly Place[] Places={
-            new Place("渔码头",51,19),new Place("翻覆吉普车",44,17),new Place("竹桥",37,20),
-            new Place("坠机洞穴",40,24),new Place("升降机洞穴",40,19),new Place("机场",29,22),
-            new Place("竹林营地",52,17),new Place("蒸汽船",36,42),
-            new Place("废弃部落村庄",46,26,true),new Place("拉姆达 2",41,26,true),
-            new Place("欧米茄营地",25,33,true),new Place("亚马逊之魂 · 诅咒之水",40,39,true)
-        };
-        internal sealed class Place {
-            public readonly string Name;public readonly int W,S;public readonly bool Story;
-            public Place(string name,int w,int s,bool story=false){Name=name;W=w;S=s;Story=story;}
         }
     }
 }

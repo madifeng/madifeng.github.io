@@ -1,4 +1,4 @@
-# GreenHell Assistant 0.3.9
+# GreenHell Assistant 0.4.0
 
 C# source for the [GreenHell Assistant MOD](https://madifeng.github.io/mods/?mod=greenhell-assistant) for Green Hell on Steam, Windows x64. The mod adds a minimap, wildlife filters, navigation, inventory tools and survival hints.
 
@@ -6,13 +6,19 @@ C# source for the [GreenHell Assistant MOD](https://madifeng.github.io/mods/?mod
 
 F8 → Diagnostics can save local session summaries in `BepInEx/config/GreenHellAssistant/Diagnostics`. Automatic summaries are on by default. Turn them off in that panel. The plugin never uploads them. The Game version is Unity’s application version and may differ from the Steam build number.
 
+## Guide markers, equipment and world clock
+
+Use F7 → 攻略点 to select the campaign and enable loot, blueprints, landmarks or events. The [coordinate guide and sources](GUIDE.md) explain mode differences and approximate grid positions. F6 resource scans remain separate.
+
+F8 → 功能 → 生存与采集 has two independent switches for equipment wear and phase duration. Both default to off. The clock adjusts duration in single-player only, with independent 25%–400% presets. The plugin restores the original phase fields after each clock tick. Confirm actual in-game timing and durability on Windows before relying on these switches.
+
 ## Compatibility
 
 F8 groups settings into inventory, survival, construction, exploration, minimap and display. The first group (背包与搬运) contains two independent multiplier rows. F6 shows resource selections as switches. Changing the category clears the search query and retains selected items. Select any integer from 2× to 10× in each row. Bamboo uses the same multiplier as logs and other shoulder loads. Rope uses the backpack material multiplier shared with sticks. For example, 4× hauling and 6× backpack materials target 12 bamboo items and 60 ropes if the original limits are 3 and 10.
 
 Both switches default to off with 2× preselected. Turning a switch off restores native capacity when the excess items have been removed. The previous selection is retained. Legacy 1× settings migrate to off with 2× preselected. Extra ropes share the original display positions. Check the rope count in F8 and allow for the weight limit. Vine yield remains independent.
 
-This release keeps the Q quick-drop shortcut and vine bonus from 0.3.4. Both default to on. Version 0.3.9 has passed offline checks only.
+This release keeps the Q quick-drop shortcut and vine bonus from 0.3.4. Both default to on. Version 0.4.0 has passed offline checks only.
 
 ### Save compatibility
 
