@@ -56,7 +56,7 @@ namespace GreenHellAssistant
             GUILayout.BeginArea(new Rect(box.x+16,box.y+12,box.width-32,box.height-24));
             try{
                 GUILayout.BeginHorizontal();
-                GUILayout.Label("GreenHell Assistant   /   0.3.4",Wrap);
+                GUILayout.Label("GreenHell Assistant   /   0.3.5",Wrap);
                 GUILayout.FlexibleSpace();
                 if(GUILayout.Button("关闭  Esc",GUILayout.Width(92)))Close();
                 GUILayout.EndHorizontal();
@@ -141,7 +141,7 @@ namespace GreenHellAssistant
             if(On(Feature.Vines)){
                 Slide("采绳倍率",vineYield,1,10);
                 Slide("范围采绳 m（0=仅当前）",vineRadius,0,20);
-                GUILayout.Label("采集藤蔓（绳子）时每次额外得到多份；范围大于 0 时同时收起附近相同藤蔓，每个也按倍率补发。背包满时多余份数不会生成。",Wrap);
+                GUILayout.Label("采绳倍率只增加产量。要装更多绳子，请另开「背包材料扩容」。范围大于 0 时同时采集附近同款藤蔓，背包满时多余份数不会生成。",Wrap);
             }
             if(On(Feature.Find))Slide("视野距离 m",radius,5,100);
             if(On(Feature.Color)){

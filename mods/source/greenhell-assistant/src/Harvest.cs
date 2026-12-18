@@ -67,14 +67,31 @@ namespace GreenHellAssistant {
             return rootInHand?Rules.Capacity(slots,scale):checked(slots*Rules.Scale(scale));
         }
         // Decline mixed-purpose slots so changing the multiplier cannot expand weapons or other items.
-        public static string MaterialKind(object slot){
+        static HashSet<string> Restrictions(object slot){
             var found=new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+            void Add(object value){
+                var id=value?.ToString()?.Trim();
+                if(!string.IsNullOrEmpty(id))found.Add(id);
+            }
             foreach(string field in new[]{"m_ItemIDList","m_ItemID","m_ItemTypeList","m_ItemType"}){
                 var ids=Game.Read(slot,field);
-                if(ids is string single){if(single.Length>0)found.Add(single);}
-                else if(ids is IEnumerable list)foreach(var v in list)if(v!=null&&v.ToString().Length>0)found.Add(v.ToString());
+                if(ids is IEnumerable list&&!(ids is string)){
+                    foreach(var id in list)Add(id);
+                }else Add(ids);
             }
-            if(found.Count==0)return "";
+            return found;
+        }
+        public static bool SameMaterialFilter(object a,object b){
+            var allowed=Restrictions(a);
+            return allowed.Count>0&&allowed.SetEquals(Restrictions(b))&&MaterialKind(b)!="";
+        }
+        public static bool RopeOnly(object slot){
+            var ids=Restrictions(slot);
+            return ids.Count==1&&ids.Contains("Rope");
+        }
+        public static string MaterialKind(object slot){
+            var found=Restrictions(slot);
+            if(found.Contains("Rope")&&found.Count!=1)return "";
             string kind="";
             foreach(string id in found){
                 if(!Rules.PackMaterial(id))return "";

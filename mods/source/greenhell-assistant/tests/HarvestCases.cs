@@ -89,6 +89,14 @@ internal partial class Verify {
         Check(CarryRules.MaterialKind(new WoodSlot{m_ItemID=new[]{"Rope","Bow"}})=="","rope with weapon slot");
         Check(CarryRules.MaterialKind(new WoodSlot{m_ItemID=new[]{"Axe"}})=="","exclude weapon");
         Check(CarryRules.MaterialKind(new WoodSlot())=="","unknown pocket");
+        var rope=new WoodSlot{m_ItemID=new[]{"Rope"}};
+        Check(CarryRules.RopeOnly(rope)&&CarryRules.RopeOnly(new WoodSlot{m_ItemID=new[]{"rope","Rope"}}),"dedicated rope id");
+        Check(!CarryRules.RopeOnly(new WoodSlot{m_ItemID=new[]{"Rope","Axe"}}),"no mixed template");
+        Check(!CarryRules.SameMaterialFilter(rope,new WoodSlot{m_ItemID=new[]{"Stick"}}),"do not retain a different slot filter");
+        Check(CarryRules.SameMaterialFilter(rope,new WoodSlot{m_ItemID=new[]{"rope"}}),"copied slot filter");
+        Check(CarryRules.MaterialKind(new WoodSlot{m_ItemID=new[]{"Rope","Stick"}})=="","do not convert shared slots");
+        Check(CarryRules.MaterialKind(new {m_ItemID="Rope"})=="Rope","single identifier");
+        Check(CarryRules.MaterialKind(new {m_ItemID=new[]{"Rope"},m_ItemType="Bow"})=="","scalar mixed filter");
     }
     static void TestExtras(){
         Check(DropRules.Pick(null,new[]{"Stick","Rope"})==0,"drop first by default");
