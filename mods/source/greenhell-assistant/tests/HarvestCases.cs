@@ -25,6 +25,11 @@ internal partial class Verify {
         public Timber m_Item;
     }
     static void TestHarvest(){
+        foreach(string kind in new[]{"Rope","Small_Stick","Bamboo_Stick","Stick"})
+            foreach(int idx in new[]{0,9,10,89,431})
+                Check(CarryRules.SavedSlot("GHA_Wood_"+kind+"_"+idx,out string key,out int n)&&kind==key&&n==idx,"saved material identity");
+        foreach(string bad in new[]{null,"","GHA_Wood_Rope_432","GHA_Wood_Rope_-1","GHA_Wood_Rope_3.5","GHA_Wood_Axe_0","GHA_Wood_Rope_01","GHA_Wood_Rope_","GHA_Wood_Rope_1x"})
+            Check(!CarryRules.SavedSlot(bad,out _,out _),"reject invalid saved names");
         foreach(string id in new[]{"Bamboo_Log","Bamboo_Long_Stick","BambooLongStick","BambooLog"}){
             Check(CarryRules.Bamboo(id)&&CarryRules.SameBamboo(id,id),"held bamboo "+id);
             for(int m=1;m<=10;m++)

@@ -11,6 +11,10 @@ namespace GreenHellAssistant {
         // its original parameter and let the game perform all updates and validation.
         static void BeforeMaterialInsert<T>(object __instance,object __0,ref T __1) where T:class{
             BeforeSearch(__instance,__0);
+            if(Active!=null&&__1!=null){
+                try{Active.PrepareStack(__instance,__0,__1);}
+                catch(Exception){Active.Risk("读档堆叠检查失败");}
+            }
             if(__1!=null||!Enabled(Feature.Materials)||Active.materialScale.Value<=1||
                Active.resizing||!(__instance is Component bag)||!bag)return;
             try{

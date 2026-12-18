@@ -88,6 +88,25 @@ namespace GreenHellAssistant {
             }
             return found;
         }
+        internal static bool Accepts(object slot,string id)=>Restrictions(slot).Contains(id);
+        internal static bool SavedSlot(string name,out string kind,out int index){
+            kind="";index=-1;
+            const string prefix="GHA_Wood_";
+            if(name==null||name.Length>48||!name.StartsWith(prefix,StringComparison.Ordinal))return false;
+            int cut=name.LastIndexOf('_');
+            if(cut<=prefix.Length||cut==name.Length-1||name.Length-cut>4)return false;
+            kind=name.Substring(prefix.Length,cut-prefix.Length);
+            if(!Rules.PackMaterial(kind))return false;
+            string number=name.Substring(cut+1);
+            if(number.Length>1&&number[0]=='0')return false;
+            int n=0;
+            foreach(char digit in number){
+                if(digit<'0'||digit>'9')return false;
+                n=n*10+digit-'0';
+            }
+            if(n>=48*(Rules.MaxBoost-1))return false;
+            index=n;return true;
+        }
         public static bool SameMaterialFilter(object a,object b){
             var allowed=Restrictions(a);
             return allowed.Count>0&&allowed.SetEquals(Restrictions(b))&&MaterialKind(b)!="";

@@ -4,14 +4,14 @@ window.MDF_MODS = [
     "title": "GreenHell Assistant",
     "game": "Green Hell",
     "type": "生存辅助",
-    "summary": "竹材搬运和绳子扩容可分别选择 2～10 倍。0.3.7 仅通过离线模拟，超额物资存读档未验证。请先备份，勿用主存档测试。",
+    "summary": "0.3.8 增加读档补位和旧档本地备份。竹材搬运与绳子扩容分别可调 2～10 倍。超额物资存读档未验证，请先独立备份，勿覆盖主档。",
     "install": [
-      "先备份存档。Steam 库中右键 Green Hell，选择管理 → 浏览本地文件，找到 GH.exe。",
+      "退出游戏，先把 Steam 安装目录下 userdata/\u003c账号编号>/815370/remote 整个目录复制到 Steam 以外的位置。Steam 库中右键 Green Hell，选择管理 → 浏览本地文件，找到 GH.exe。",
       "首次安装请将官方 BepInEx_win_x64_5.4.23.2.zip 解压到 GH.exe 同级，启动到主菜单后退出。已有可用的 BepInEx 5 x64 可跳过。",
       "把本包里的 BepInEx 文件夹合并到同一目录，确认插件在 BepInEx/plugins/GreenHellAssistant/GreenHellAssistant.dll。",
       "升级时退出游戏，只替换原插件 DLL。在单人测试档按 F8 → 功能选择倍率并开启增强。",
       "存档、降档或停用前，先放下肩扛物资，把用过扩容的那类材料全部转入原版储物箱。总数降回原上限仍可能占用扩展格。关闭扩容后再按原版上限取回，另存到空槽。",
-      "如已有超额存档，请先备份，保留原插件和倍率再读档。发现缺物、重复或加载异常时不要覆盖原档。"
+      "首次读超额档保留原配置，检查插件已加载。F8 → 诊断可开关旧档备份，默认开启，独立于 F9。备份有条件且失败不会阻止保存，异常时切勿覆盖原档。"
     ],
     "dependencies": [
       "Steam《绿色地狱》Windows 64 位普通版，暂不支持 VR。",
@@ -25,6 +25,19 @@ window.MDF_MODS = [
       "files/greenhell-assistant/greenhell-assistant-06e37898fa4792bb.jpg"
     ],
     "versions": [
+      {
+        "version": "0.3.8",
+        "date": "2026-12-18",
+        "compatibility": "Windows x64 · Steam 普通版 Build 21698250 · 0.3.8 已离线验证，待 Windows 实测",
+        "changes": [
+          "读档补位 · 读取旧档时自动处理。插件成功加载后，即使 F9 或材料扩容关闭、倍率降低，也会尝试按旧档请求重建材料格。只在识别到游戏读档且需要附加位置时为肩扛和堆叠补位。",
+          "旧档本地备份 · F8 → 诊断 → 读写前备份旧档。默认开启，独立于 F9。匹配到存读档接口时尝试复制已有的单人或房主档，核对字节后保留。查看最近一次检查结果，未确认前务必手动备份。",
+          "物资风险提示 · F8 → 诊断。检查扩展位置占用和格位异常。若少物、重复或提示异常，请不要覆盖原档。先卸下重物，把用过扩容的整类材料移入原版储物箱，再关闭扩容。"
+        ],
+        "download": "files/greenhell-assistant/greenhell-assistant-b619096d8b1a2f31.zip",
+        "size": 84969,
+        "sha256": "b619096d8b1a2f31584f9951b32bb95177bb326e14778d527a8f0a003fdd7054"
+      },
       {
         "version": "0.3.7",
         "date": "2026-12-18",

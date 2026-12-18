@@ -56,7 +56,7 @@ namespace GreenHellAssistant
             GUILayout.BeginArea(new Rect(box.x+16,box.y+12,box.width-32,box.height-24));
             try{
                 GUILayout.BeginHorizontal();
-                GUILayout.Label("GreenHell Assistant   /   0.3.7",Wrap);
+                GUILayout.Label("GreenHell Assistant   /   0.3.8",Wrap);
                 GUILayout.FlexibleSpace();
                 if(GUILayout.Button("关闭  Esc",GUILayout.Width(92)))Close();
                 GUILayout.EndHorizontal();
@@ -124,12 +124,17 @@ namespace GreenHellAssistant
                 GUILayout.Label("竹材、木材和香蕉叶等共用 "+multiplier.Value+" 倍。竹材原限 3 根时，目标 "+3*multiplier.Value+" 根。降档或关闭前先放下重物。",Wrap);
             if(On(Feature.Materials)){
                 GUILayout.Label("绳子、树枝和竹棍等共用 "+materialScale.Value+" 倍。绳子原限 10 根时，目标 "+10*materialScale.Value+" 根。负重上限单独设置。",Wrap);
-                GUILayout.Label("绳子  "+ropeStatus+" · 超额绳子叠放在原位。存档、降档或关闭前先移出超额材料。",Wrap);
+                GUILayout.Label("绳子  "+ropeStatus+" · 超额绳子叠放在原位。仅减少总数仍可能占用扩展格。",Wrap);
             }
         }
         void Options(){
             GUILayout.Label(string.Join("    ",KeyLabels())+"   ·   联机不会暂停。",Wrap);
             CapacitySettings();
+            if(loadAlerts>0)Title("读档检查出现风险 · 请勿覆盖原档，详情见诊断");
+            if(On(Feature.Haul)||On(Feature.Materials)||ExtendedInUse()){
+                GUILayout.Label("超额存读档待实测。先卸下重物、移出整类扩容材料再关闭扩容。另存空槽并保留原档。",Wrap);
+                GUILayout.Label(BackupReport()+" · 详见诊断",Wrap);
+            }
             MiniSettings();
             for(int i=0;i<otherFeatures.Length;i+=2){
                 GUILayout.BeginHorizontal();
@@ -240,6 +245,13 @@ namespace GreenHellAssistant
             Title("接口检测 · 已挂接只表示找到方法，具体效果需实机确认");
             GUILayout.Label("玩家 "+(player?"已读取":"等待存档")+"    摄像机 "+(cam?"就绪":"未读取")+"    自定义地图 "+(mapImage?"已读取":"未加载"),Wrap);
             GUILayout.Label("匹配资源 "+hits.Count+"    已扩展搬运对象 "+extra.Count+"    注册配方 "+(changes.Count/2)+"    队友 "+allies.Count,Wrap);
+            GUILayout.Label(LoadReport(),Wrap);
+            GUILayout.Label(BackupReport(),Wrap);
+            if(GUILayout.Button((saveCopies.Value?"[开] ":"[关] ")+"读写前备份旧档（独立于 F9）")){
+                saveCopies.Value=!saveCopies.Value;
+                backupStatus="等待下一次存读档检查";
+            }
+            GUILayout.Label("备份在 BepInEx/config/GreenHellAssistant/SaveBackups。识别到已有存档时才尝试备份，未确认前请手动保留副本。",Wrap);
             GUILayout.Label(HarvestSummary(),Wrap);
             GUILayout.Label(ExtrasSummary(),Wrap);
             RecordControls();

@@ -24,7 +24,9 @@ namespace GreenHellAssistant {
         }
         class Row {
             internal Component Owner;internal IList Slots;internal string Kind;internal int Original;
+            // A high index requested by an old save may leave holes below it.
             internal readonly List<Component> Added=new List<Component>();
+            internal int AddedCount=>Added.Count(slot=>slot);
         }
         void RegisterHarvest(){
             // Select by the first declared argument, never by parameter count alone.
@@ -41,7 +43,7 @@ namespace GreenHellAssistant {
                         if(post==nameof(AfterFreeSlot)&&m.ReturnType!=typeof(Transform))post=null;
                         if(post==nameof(AfterCanAttach)&&m.ReturnType!=typeof(bool))post=null;
                         HarmonyMethod postfix=null;
-                        if(post==nameof(AfterSearch)){
+                        if(post==nameof(AfterSearch)||post==nameof(AfterNamedLoad)){
                             if(m.ReturnType==Game.T("ItemSlot")){
                                 var hook=typeof(Plugin).GetMethod(post,BindingFlags.NonPublic|BindingFlags.Static);
                                 postfix=new HarmonyMethod(hook.MakeGenericMethod(m.ReturnType));
@@ -55,7 +57,7 @@ namespace GreenHellAssistant {
                             prefixHook=new HarmonyMethod(insert.MakeGenericMethod(args[1].ParameterType));
                         }
                         try{harmony.Patch(m,prefix:prefixHook,postfix:postfix,finalizer:final?H(after):null);}
-                        catch(Exception) when(route||post==nameof(AfterCanAttach)){
+                        catch(Exception) when(route||post==nameof(AfterCanAttach)||post==nameof(AfterNamedLoad)){
                             harmony.Patch(m,prefix:H(prefix));
                             checks.Add(type+"."+method+" 仅保留扩容前置检查");
                         }
@@ -63,6 +65,7 @@ namespace GreenHellAssistant {
                     }catch(Exception e){checks.Add(type+"."+method+" "+e.GetType().Name);}
                 }
             }
+            Patch("InventoryBackpack","GetSlotByName","System.String",nameof(BeforeLoad),nameof(AfterNamedLoad));
             Patch("Item","TakeDamage","DamageInfo",nameof(Tree),nameof(TreeDone),true);
             Patch("DestroyableObject","TakeDamage","DamageInfo",nameof(Tree),nameof(TreeDone),true);
             if(Game.T("DestroyableFallingObject")?.GetMethods().Any(m=>m.Name=="TakeDamage"&&m.DeclaringType==Game.T("DestroyableFallingObject"))==true)
@@ -76,7 +79,6 @@ namespace GreenHellAssistant {
             Patch("InventoryBackpack","InsertItem","Item",nameof(BeforeSearch),nameof(ObserveInsert));
             Patch("InventoryBackpack","FindFreeSlot","Item",nameof(BeforeSearch),nameof(AfterSearch));
             Patch("InventoryBackpack","Start",null,null,nameof(AfterBackpack));
-            Patch("InventoryBackpack","GetSlotByName","System.String",nameof(BeforeLoad));
         }
         static void Tree(object __instance,object __0,out TreeHit __state){
             __state=null;
@@ -93,11 +95,16 @@ namespace GreenHellAssistant {
             try{__state?.Restore();}catch(Exception e){if(Active!=null)Active.Logger.LogWarning("恢复砍伐伤害 "+e.GetType().Name);}
         }
         static void Expand(object __instance){
-            if(!Enabled(Feature.Haul)||Active.multiplier.Value<=1||!(__instance is Component t)||!t||Active.resizing)return;
+            if(Active==null||!(__instance is Component t)||!t||Active.resizing)return;
+            if(!Enabled(Feature.Haul)||Active.multiplier.Value<=1){
+                Active.Safe("读档肩扛",()=>Active.PrepareHand(t));
+                return;
+            }
             // Only HeavyObject methods call this handler. Keep the native same-item and pickup checks.
             Active.Safe("扩展搬运",()=>{
                 var id=Game.ItemName(t);
                 Active.EnsureSlots(t,true,SessionRecord.Token(id));
+                Active.PrepareHand(t);
             });
         }
         static void BeforeSearch(object __instance,object __0){
@@ -106,17 +113,14 @@ namespace GreenHellAssistant {
                 if(Rules.PackMaterial(Game.ItemName(__0)))AfterBackpack(__instance);
             });
         }
-        static void BeforeLoad(object __instance,object __0){
-            if(__0 is string name&&name.StartsWith("GHA_Wood_",StringComparison.Ordinal))AfterBackpack(__instance);
-        }
         static void AfterBackpack(object __instance){
             if(Enabled(Feature.Materials)&&__instance is Component owner&&owner)
                 Active.Safe("背包材料",()=>Active.ScanMaterials(owner));
         }
         static Transform Anchor(object o)=>o is GameObject go&&go?go.transform:o as Transform;
         // A shoulder bundle counts the item already held. A backpack stack counts only its slots.
-        void EnsureSlots(Component t,bool shoulder,string kind,Component root=null){
-            int scale=shoulder?multiplier.Value:materialScale.Value;
+        void EnsureSlots(Component t,bool shoulder,string kind,Component root=null,int loadCount=0){
+            int scale=loadCount>0?Rules.MaxBoost:shoulder?multiplier.Value:materialScale.Value;
             if(!t||scale<=1)return;
             int id=t.GetInstanceID();
             if(!extra.TryGetValue(id,out var x)){
@@ -134,10 +138,13 @@ namespace GreenHellAssistant {
                     Counter=Game.Read(t,"m_NumObjectsToAttach") is int n?n:-1,Shoulder=shoulder,AsObject=list.Count>0&&list[0] is GameObject};
                 extra.Add(id,x);
             }
-            Resize(x,scale);
+            if(!ReferenceEquals(x.Owner,t))return;
+            Resize(x,scale,loadCount);
         }
-        void Resize(Extension x,int scale){
+        void Resize(Extension x,int scale,int loadCount=0){
             int goal=CarryRules.Capacity(x.Original,scale,x.Shoulder);
+            if(loadCount>0)goal=Math.Min(goal,loadCount);
+            if(goal<x.Slots.Count&&NativeLoad())return;
             if(x.Shoulder&&CarryRules.Bamboo(x.Kind)&&!RefreshBamboo(x,scale))return;
             if(!ReferenceEquals(Game.Read(x.Owner,x.Field),x.Slots)||x.Slots.Count!=x.Original+x.Added.Count)return;
             if(x.Slots.Count==goal)return;
@@ -196,7 +203,7 @@ namespace GreenHellAssistant {
                 throw;
             }
             int root=x.Shoulder?1:0;
-            if(x.Slots.Count==goal)session.Capacity(x.Shoulder,x.Kind,x.Original+root,x.Slots.Count+root,scale);
+            if(loadCount==0&&x.Slots.Count==goal)session.Capacity(x.Shoulder,x.Kind,x.Original+root,x.Slots.Count+root,scale);
             if(x.Shoulder){
                 if(x.Counter>=0)Game.Write(x.Owner,"m_NumObjectsToAttach",x.Counter+x.Added.Count);
                 if(x.Added.Count>0)lastLoad=x.Kind+" · "+(x.Original+1)+" → "+(x.Slots.Count+1);
@@ -237,7 +244,7 @@ namespace GreenHellAssistant {
                 InspectRopes(owner);
             }finally{resizing=false;}
         }
-        void GrowRow(Component owner,IList slots,string kind,List<Component> originals){
+        void GrowRow(Component owner,IList slots,string kind,List<Component> originals,int requested=-1){
             if(slots.IsReadOnly||slots.IsFixedSize||originals.Count>48)return;
             if(originals.Any(q=>q.GetType()!=Game.T("ItemSlot")||!Game.Bool(q,"m_BackpackSlot")))return;
             var row=rows.FirstOrDefault(r=>ReferenceEquals(r.Slots,slots)&&r.Kind==kind);
@@ -246,26 +253,32 @@ namespace GreenHellAssistant {
                 rows.Add(row);
             }
             int desired=row.Original*(Rules.Scale(materialScale.Value)-1);
-            if(row.Added.Count>=desired)return;
+            if(row.Original!=originals.Count||!ReferenceEquals(row.Owner,owner))return;
+            if(requested>=0)desired=requested+1;
+            if(requested<0&&row.Added.Count==desired&&row.AddedCount==desired)return;
             var item=Game.T("Item");
             if(item==null)return;
             // Only an empty, dedicated slot is eligible. Never clone an item, equipped hand or bag.
             var template=originals.FirstOrDefault(q=>q.GetType()==Game.T("ItemSlot")&&Game.Bool(q,"m_BackpackSlot")
                 &&!CarryRules.Occupied(q)&&!ReferenceEquals(q,Game.Read(owner,"m_EquippedItemSlot"))
                 &&q.GetComponentsInChildren(item,true).Length==0);
-            if(!template&&!IsRope(kind))return;
+            if(!template&&!IsRope(kind)&&requested<0)return;
             if(originals.Any(q=>Game.Bool(q,"m_Blocked")))return;
-            for(int i=row.Added.Count;i<desired;i++){
+            for(int i=Math.Max(0,requested);i<desired;i++){
+                if(i<row.Added.Count&&row.Added[i])continue;
                 var basis=originals[i%row.Original];
-                var copy=NewMaterialSlot(template,basis,kind,i,row.Original);
+                var copy=NewMaterialSlot(template,basis,kind,i,row.Original,requested>=0);
                 if(!copy){if(IsRope(kind))lastRopeSearch="扩展格校验失败";return;}
-                try{slots.Add(copy);row.Added.Add(copy);}
+                try{
+                    while(row.Added.Count<=i)row.Added.Add(null);
+                    slots.Add(copy);row.Added[i]=copy;
+                }
                 catch{Destroy(copy.gameObject);throw;}
             }
-            session.Capacity(false,kind,row.Original,row.Original+row.Added.Count,materialScale.Value);
+            if(requested<0)session.Capacity(false,kind,row.Original,row.Original+row.AddedCount,materialScale.Value);
         }
         void ReduceSlots(bool force=false){
-            if(resizing)return;
+            if(resizing||NativeLoad())return;
             int shoulderScale=!force&&On(Feature.Haul)?Rules.Scale(multiplier.Value):1;
             int scale=!force&&On(Feature.Materials)?Rules.Scale(materialScale.Value):1;
             Component held=null;
@@ -284,17 +297,18 @@ namespace GreenHellAssistant {
                 int desired=row.Original*(scale-1);
                 for(int i=row.Added.Count-1;i>=desired;i--){
                     var slot=row.Added[i];
-                    if(slot&&(CarryRules.Occupied(slot)||slot.transform.childCount>0&&slot.GetComponentsInChildren(Game.T("Item"),true).Length>0))break;
-                    row.Slots.Remove(slot);row.Added.RemoveAt(i);
-                    if(slot)Destroy(slot.gameObject);
+                    if(!slot||BusySlot(slot))continue;
+                    row.Slots.Remove(slot);row.Added[i]=null;
+                    Destroy(slot.gameObject);
                 }
+                while(row.Added.Count>0&&!row.Added[row.Added.Count-1])row.Added.RemoveAt(row.Added.Count-1);
                 if(row.Added.Count==0)rows.Remove(row);
             }
             if(scale>1)ScanMaterials(Game.Instance("InventoryBackpack") as Component);
         }
         string HarvestSummary(){
             var materials=extra.Values.Where(x=>!x.Shoulder&&x.Owner).Select(x=>x.Kind+" "+x.Original+" → "+x.Slots.Count)
-                .Concat(rows.Where(r=>r.Owner&&r.Added.Count>0).Select(r=>r.Kind+" "+r.Original+" → "+(r.Original+r.Added.Count))).ToArray();
+                .Concat(rows.Where(r=>r.Owner&&r.Added.Count>0).Select(r=>r.Kind+" "+r.Original+" → "+(r.Original+r.AddedCount))).ToArray();
             return "一刀伐木 "+(On(Feature.Fell)?"开":"关")+" · 伤害调整 "+fellHits+" 次 · "+lastFell+
                 "\n搬运 "+(On(Feature.Haul)?multiplier.Value+" 倍":"关")+" · 最近肩扛 "+lastLoad+
                 "\n背包材料 "+(On(Feature.Materials)?materialScale.Value+" 倍":"关")+" · "+

@@ -126,7 +126,7 @@ namespace GreenHellAssistant {
                 if(!CopyFilter(original,target,field))return false;
             return true;
         }
-        Component NewMaterialSlot(Component template,Component basis,string kind,int n,int groupSize){
+        Component NewMaterialSlot(Component template,Component basis,string kind,int n,int groupSize,bool restoring=false){
             GameObject go=null;
             try{
                 Component slot;
@@ -134,10 +134,11 @@ namespace GreenHellAssistant {
                     slot=UnityEngine.Object.Instantiate(template,basis.transform.parent,false);
                     go=slot.gameObject;
                 }else{
-                    // A full rope pocket has no empty template. Build a bare, inactive slot
-                    // rather than instantiating a GameObject with an item below it.
-                    if(!IsRope(kind)||!CarryRules.RopeOnly(basis))return null;
-                    go=new GameObject("GHA_Wood_Rope_"+n);
+                    // Never clone a live item. An existing save can request another
+                    // verified material-only slot even when no empty template remains.
+                    if(!Rules.PackMaterial(kind)||CarryRules.MaterialKind(basis)!=kind||
+                       (!restoring&&!CarryRules.RopeOnly(basis)))return null;
+                    go=new GameObject("GHA_Wood_"+kind+"_"+n);
                     go.SetActive(false);
                     go.layer=basis.gameObject.layer;
                     go.transform.SetParent(basis.transform.parent,false);
@@ -194,7 +195,7 @@ namespace GreenHellAssistant {
             foreach(var ext in extra.Values)
                 if(!ext.Shoulder&&ext.Owner&&IsRope(ext.Kind))slots+=ext.Slots.Count;
             foreach(var row in rows)
-                if(ReferenceEquals(row.Owner,owner)&&IsRope(row.Kind))slots+=row.Original+row.Added.Count;
+                if(ReferenceEquals(row.Owner,owner)&&IsRope(row.Kind))slots+=row.Original+row.AddedCount;
             string count=known?carried+" 根":"数量未知";
             ropeStatus=count+" · "+(slots==0?"未识别绳子专用格":"识别格位 "+slots);
         }

@@ -8,7 +8,7 @@ using HarmonyLib;
 using UnityEngine;
 namespace GreenHellAssistant
 {
-    [BepInPlugin(Id,"GreenHell Assistant","0.3.7")]
+    [BepInPlugin(Id,"GreenHell Assistant","0.3.8")]
     [BepInProcess("GH.exe")]
     // Run the existing cursor unlock in Update and LateUpdate after the game's UI.
     [DefaultExecutionOrder(30000)]
@@ -76,7 +76,9 @@ namespace GreenHellAssistant
             miniRange=Num("MinimapRange",75,20,200);
             miniOpacity=Num("MinimapOpacity",78,30,100);
             saveSummary=Config.Bind("Options","SaveSessionSummary",true,"Save a technical summary locally for each game session.");
+            saveCopies=Config.Bind("Options","BackupSaves",true,"Keep verified local copies before recognized slot reads and writes, independently of F9.");
             harmony=new Harmony(Id);
+            Safe("旧档保护",RegisterSaveGuard);
             Safe("注册接口",Register);Safe("伐木与搬运",RegisterHarvest);Safe("动物图层",SetupLayers);
             Safe("丢包接口",RegisterExtras);Safe("采绳接口",RegisterVines);
             Safe("营地接口",RegisterCamp);
@@ -92,13 +94,15 @@ namespace GreenHellAssistant
             checks.Add("疾病 "+(Game.Method("PlayerDiseasesModule","GetAllDiseases",0)!=null?"已匹配":"未匹配"));
             checks.Add("地图定位 "+(Game.T("Player")!=null?"已识别玩家类型":"未匹配"));
             foreach(string s in checks)Logger.LogInfo(s);
-            Logger.LogInfo("GreenHell Assistant 0.3.7 | target Steam 21698250 | Unity "+Application.unityVersion+" | F8 menu");
+            Logger.LogInfo("GreenHell Assistant 0.3.8 | target Steam 21698250 | Unity "+Application.unityVersion+" | F8 menu");
             Safe("地图文件",LoadLocal);
             Safe("接口类型",InspectContracts);
             SaveDiagnostic();
         }
         void Toggle(Feature f){
             if(f==Feature.Master&&On(Feature.Master))SaveDiagnostic();
+            if(options[f].Value&&(f==Feature.Master||f==Feature.Materials||f==Feature.Haul))
+                Safe("存档提示",()=>{if(ExtendedInUse())Flash("仍占用扩展位置，请先卸货再存档");});
             options[f].Value=!options[f].Value;
             if(!On(Feature.Master)){
                 Close();Restore();wasRunning=false;
@@ -141,6 +145,7 @@ namespace GreenHellAssistant
                 if(!player)return;
                 cam=Camera.main;
                 if(!cam){var c=Game.Instance("PlayerCamera") as Component;if(c)cam=c.GetComponent<Camera>();}
+                if(!wasRunning&&loadAlerts>0)Flash("读档格位异常 · 请检查物资，勿覆盖原档");
                 wasRunning=true;
                 Safe("动物",ScanFauna);Safe("物资",Scan);Safe("身体",Health);
                 if(now>=nextSlow){
