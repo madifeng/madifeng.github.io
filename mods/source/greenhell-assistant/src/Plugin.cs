@@ -8,7 +8,7 @@ using HarmonyLib;
 using UnityEngine;
 namespace GreenHellAssistant
 {
-    [BepInPlugin(Id,"GreenHell Assistant","0.3.8")]
+    [BepInPlugin(Id,"GreenHell Assistant","0.3.9")]
     [BepInProcess("GH.exe")]
     // Run the existing cursor unlock in Update and LateUpdate after the game's UI.
     [DefaultExecutionOrder(30000)]
@@ -17,8 +17,6 @@ namespace GreenHellAssistant
         const string Id="io.github.madifeng.greenhellassistant";
         internal static Plugin Active;
         Harmony harmony;
-        internal enum Feature {Master,Health,Find,Weight,Fresh,Build,Craft,Color,Position,Route,Haul,Keep,Fell,Team,Share,Death,Diet,MapItems,History,Sort,Stash,Bill,Supply,Refund,Keys,Status,Mini,Risk,Animal,Sites,Story,Materials,Drop,Vines}
-        readonly string[] names={"总开关","异常状态与处理","寻物与视野高亮","背包负重","食物永久新鲜","放宽建筑摆放","增加基础合成","色彩与光照","地图显示自己","标点与导航","搬运增强","死亡保留背包","一刀伐木","队友常显与距离","共享标点码","死亡地点记录","营养与食物推荐","地图物资图层","历史发现点","背包自动整理","一键同类入箱","蓝图缺料清单","附近仓库取材","拆除全返","侧边快捷键","异常简报","常驻小地图","危险动物","普通动物","特殊地点","剧情与传说","背包材料扩容","快捷丢包","采绳增强"};
         readonly Dictionary<Feature,ConfigEntry<bool>> options=new Dictionary<Feature,ConfigEntry<bool>>();
         readonly HashSet<string> selected=new HashSet<string>(StringComparer.OrdinalIgnoreCase);
         readonly HashSet<string> warnings=new HashSet<string>();
@@ -94,7 +92,7 @@ namespace GreenHellAssistant
             checks.Add("疾病 "+(Game.Method("PlayerDiseasesModule","GetAllDiseases",0)!=null?"已匹配":"未匹配"));
             checks.Add("地图定位 "+(Game.T("Player")!=null?"已识别玩家类型":"未匹配"));
             foreach(string s in checks)Logger.LogInfo(s);
-            Logger.LogInfo("GreenHell Assistant 0.3.8 | target Steam 21698250 | Unity "+Application.unityVersion+" | F8 menu");
+            Logger.LogInfo("GreenHell Assistant 0.3.9 | target Steam 21698250 | Unity "+Application.unityVersion+" | F8 menu");
             Safe("地图文件",LoadLocal);
             Safe("接口类型",InspectContracts);
             SaveDiagnostic();

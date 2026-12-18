@@ -4,12 +4,12 @@ window.MDF_MODS = [
     "title": "GreenHell Assistant",
     "game": "Green Hell",
     "type": "生存辅助",
-    "summary": "0.3.8 增加读档补位和旧档本地备份。竹材搬运与绳子扩容分别可调 2～10 倍。超额物资存读档未验证，请先独立备份，勿覆盖主档。",
+    "summary": "0.3.9 重排 F8 功能面板，分六组调整开关和参数。搬运与背包分别预选 2～10 倍。超额物资存读档未验证，请先独立备份，勿覆盖主档。",
     "install": [
       "退出游戏，先把 Steam 安装目录下 userdata/\u003c账号编号>/815370/remote 整个目录复制到 Steam 以外的位置。Steam 库中右键 Green Hell，选择管理 → 浏览本地文件，找到 GH.exe。",
       "首次安装请将官方 BepInEx_win_x64_5.4.23.2.zip 解压到 GH.exe 同级，启动到主菜单后退出。已有可用的 BepInEx 5 x64 可跳过。",
       "把本包里的 BepInEx 文件夹合并到同一目录，确认插件在 BepInEx/plugins/GreenHellAssistant/GreenHellAssistant.dll。",
-      "升级时退出游戏，只替换原插件 DLL。在单人测试档按 F8 → 功能选择倍率并开启增强。",
+      "升级时退出游戏，只替换原插件 DLL。在单人测试档按 F8 → 功能 → 背包与搬运选择倍率并开启增强。",
       "存档、降档或停用前，先放下肩扛物资，把用过扩容的那类材料全部转入原版储物箱。总数降回原上限仍可能占用扩展格。关闭扩容后再按原版上限取回，另存到空槽。",
       "首次读超额档保留原配置，检查插件已加载。F8 → 诊断可开关旧档备份，默认开启，独立于 F9。备份有条件且失败不会阻止保存，异常时切勿覆盖原档。"
     ],
@@ -17,14 +17,28 @@ window.MDF_MODS = [
       "Steam《绿色地狱》Windows 64 位普通版，暂不支持 VR。",
       "需另装 BepInEx 5 x64（Mono）。官方版本见 https://github.com/BepInEx/BepInEx/releases/tag/v5.4.23.2"
     ],
-    "description": "F6 选择要找的物资，绿色小方块只标所选。F7 → 图层可以筛选动物，查找地标和剧情地点，也能直接在助手地图上标记营地、水源、洞穴和事件。白箭头表示朝向，金线指向目的地。F8 调整小地图、查看生存建议和营地功能，F9 开关整个助手。原版 M 地图保留。配图使用模拟数据。动物仅限已加载且能识别的个体，地点取攻略坐标格中心，无法判断事件进度。",
+    "description": "F6 选择要找的物资，绿色小方块只标所选。F7 → 图层可以筛选动物，查找地标和剧情地点，也能直接在助手地图上标记营地、水源、洞穴和事件。白箭头表示朝向，金线指向目的地。在 F8 → 功能 → 小地图调整尺寸、距离和透明度。顶部可切到生存、营地或诊断。F9 开关整个助手。原版 M 地图保留。配图使用模拟数据。动物仅限已加载且能识别的个体，地点取攻略坐标格中心，无法判断事件进度。",
     "source": "https://github.com/madifeng/madifeng.github.io/tree/main/mods/source/greenhell-assistant",
     "images": [
       "files/greenhell-assistant/greenhell-assistant-90adbb3dbcc4898d.jpg",
       "files/greenhell-assistant/greenhell-assistant-e46c7698724ac650.png",
-      "files/greenhell-assistant/greenhell-assistant-06e37898fa4792bb.jpg"
+      "files/greenhell-assistant/greenhell-assistant-06e37898fa4792bb.jpg",
+      "files/greenhell-assistant/greenhell-assistant-0e9111541d7d4d25.png"
     ],
     "versions": [
+      {
+        "version": "0.3.9",
+        "date": "2026-12-18",
+        "compatibility": "Windows x64 · Steam 普通版 Build 21698250 · 0.3.9 已离线验证，待 Windows 实测",
+        "changes": [
+          "功能分组 · F8 → 功能。从左栏切换六组设置。常规宽度下显示每组已开启数与总数。右侧调整参数，底部查看当前快捷键。",
+          "搬运与材料倍率 · F8 → 功能 → 背包与搬运。点左侧开关启用，右侧分别预选 2～10 倍。只选倍率不会开启增强。扩容期间留意顶部存档提示，超额存读档仍待实测。",
+          "寻物和小地图 · F6 寻找、F8 → 功能 → 小地图。点分类可清除搜索词并浏览该类，点物资切换开关。小地图尺寸、距离和透明度集中在同一组，原版 M 地图不变。"
+        ],
+        "download": "files/greenhell-assistant/greenhell-assistant-30f7384eea645b48.zip",
+        "size": 87590,
+        "sha256": "30f7384eea645b4889ec0d0806cbabc9c34535001cf7d69265f08a6faabbafb8"
+      },
       {
         "version": "0.3.8",
         "date": "2026-12-18",

@@ -19,6 +19,13 @@ internal partial class Verify {
         n++;
     }
     static void Main(string[] args) {
+        var all=Enum.GetValues<Plugin.Feature>();
+        var shown=Plugin.Choices.SelectMany(row=>row).Append(Plugin.Feature.Master);
+        Check(Plugin.Sections.Length==Plugin.Choices.Length&&Plugin.Sections.Distinct().Count()==6,"settings sections");
+        Check(Plugin.names.Length==all.Length&&Plugin.names.All(name=>!string.IsNullOrWhiteSpace(name)),"settings labels");
+        Check(shown.OrderBy(f=>f).SequenceEqual(all),"each feature reachable once in settings and header");
+        Check(Plugin.Choices[0].Take(2).SequenceEqual(new[]{Plugin.Feature.Haul,Plugin.Feature.Materials}),"first two settings have separate presets");
+        Check(Plugin.Choices[4].SequenceEqual(new[]{Plugin.Feature.Mini}),"minimap controls");
         TestBackups(); TestHarvest(); TestExtras(); TestMarkers(); TestNav();
         if(args.Length>1)ExportSymbols(args[1]); TestGuide(); TestCamp();
         var known=Rules.Items.Count;
@@ -68,7 +75,7 @@ internal partial class Verify {
         Check(pe.HasMetadata&&(pe.PEHeaders.CorHeader.Flags&CorFlags.ILOnly)!=0,"IL");
         var md=pe.GetMetadataReader();
         var asm=md.GetAssemblyDefinition();
-        Check(md.GetString(asm.Name)=="GreenHellAssistant"&&asm.Version.ToString()=="0.3.8.0","identity");
+        Check(md.GetString(asm.Name)=="GreenHellAssistant"&&asm.Version.ToString()=="0.3.9.0","identity");
         var refs=md.AssemblyReferences.Select(r=>md.GetString(md.GetAssemblyReference(r).Name)).ToArray();
         Check(new[]{"BepInEx","0Harmony","UnityEngine.CoreModule","UnityEngine.IMGUIModule"}.All(refs.Contains)&&!refs.Contains("Assembly-CSharp"),"references");
         Check(!refs.Contains("netstandard") && refs.Contains("mscorlib") && refs.Contains("System.Core"),"Windows Mono references");
