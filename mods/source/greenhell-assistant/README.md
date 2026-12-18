@@ -1,4 +1,4 @@
-# GreenHell Assistant 0.3.6
+# GreenHell Assistant 0.3.7
 
 C# source for the [GreenHell Assistant MOD](https://madifeng.github.io/mods/?mod=greenhell-assistant) for Green Hell on Steam, Windows x64. The mod adds a minimap, wildlife filters, navigation, inventory tools and survival hints.
 
@@ -8,11 +8,11 @@ F8 → Diagnostics can save local session summaries in `BepInEx/config/GreenHell
 
 ## Compatibility
 
-Version 0.3.6 uses the log capacity calculation for bamboo. It checks the held bundle during pickup and can rebuild empty extensions after a native slot reset. Extra ropes use separate slots at the original display positions. Native insertion still checks the item and controls inventory updates. F8 shows the number of ropes in the inventory, which can exceed the number of visible positions.
+Version 0.3.7 puts two independent rows at the top of F8 → Features. Select any integer from 2× to 10× in each row. Bamboo uses the same multiplier as logs and other shoulder loads. Rope uses the backpack material multiplier shared with sticks. For example, 4× hauling and 6× backpack materials target 12 bamboo items and 60 ropes if the original limits are 3 and 10.
 
-Both capacity options default to off. Start at 2× and try picking up a fourth bamboo item of the same type and an eleventh rope. Use one rope and pick up another. Compare the actual counts in F8 → Diagnostics. The vine harvest multiplier and backpack weight limit are independent.
+Both switches default to off with 2× preselected. Turning a switch off restores native capacity when the excess items have been removed. The previous selection is retained. Legacy 1× settings migrate to off with 2× preselected. Extra ropes share the original display positions. Check the rope count in F8 and allow for the weight limit. Vine yield remains independent.
 
-This release keeps the Q quick-drop shortcut and vine bonus from 0.3.4. Both default to on. Version 0.3.6 has passed offline checks only.
+This release keeps the Q quick-drop shortcut and vine bonus from 0.3.4. Both default to on. Version 0.3.7 has passed offline checks only.
 
 Game hooks, save compatibility and multiplayer behavior still need testing in Green Hell on Windows for the new features. Use a backed-up single-player save. Put heavy items down and return the backpack to its original capacity before saving, reducing the multiplier, disabling the mod or reverting to an earlier version.
 

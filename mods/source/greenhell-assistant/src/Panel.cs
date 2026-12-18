@@ -56,7 +56,7 @@ namespace GreenHellAssistant
             GUILayout.BeginArea(new Rect(box.x+16,box.y+12,box.width-32,box.height-24));
             try{
                 GUILayout.BeginHorizontal();
-                GUILayout.Label("GreenHell Assistant   /   0.3.6",Wrap);
+                GUILayout.Label("GreenHell Assistant   /   0.3.7",Wrap);
                 GUILayout.FlexibleSpace();
                 if(GUILayout.Button("关闭  Esc",GUILayout.Width(92)))Close();
                 GUILayout.EndHorizontal();
@@ -96,15 +96,47 @@ namespace GreenHellAssistant
             GUILayout.EndHorizontal();
             if(miniSize.Value>max)GUILayout.Label("已保存 "+miniSize.Value+" px。为避开快捷键和原生界面，当前显示 "+max+" px。",Wrap);
         }
+        static readonly Feature[] otherFeatures=Enum.GetValues(typeof(Feature)).Cast<Feature>()
+            .Where(f=>f!=Feature.Haul&&f!=Feature.Materials).ToArray();
+        void CapacityRow(Feature feature,ConfigEntry<int> factor,string sample){
+            bool active=On(feature);
+            GUILayout.BeginHorizontal();
+            GUI.color=active?Mint:Color.white;
+            if(GUILayout.Button((active?"[开]  ":"[关]  ")+names[(int)feature]+" · "+sample,GUILayout.Width(196),GUILayout.Height(30)))
+                Toggle(feature);
+            // Selecting a preset never enables a feature that the player switched off.
+            for(int n=Rules.MinBoost;n<=Rules.MaxBoost;n++){
+                GUI.color=factor.Value==n?Mint:Color.white;
+                if(GUILayout.Button(n+"×",GUILayout.Height(30),GUILayout.ExpandWidth(true))&&factor.Value!=n){
+                    factor.Value=n;
+                    nextSlow=nextScan=0;
+                }
+            }
+            GUI.color=Color.white;
+            GUILayout.EndHorizontal();
+        }
+        void CapacitySettings(){
+            CapacityRow(Feature.Haul,multiplier,"竹材等");
+            CapacityRow(Feature.Materials,materialScale,"绳子等");
+            if(!On(Feature.Haul)&&!On(Feature.Materials))
+                GUILayout.Label("左侧开关启用增强，右侧可预选倍率。关闭时使用原版容量。",Wrap);
+            if(On(Feature.Haul))
+                GUILayout.Label("竹材、木材和香蕉叶等共用 "+multiplier.Value+" 倍。竹材原限 3 根时，目标 "+3*multiplier.Value+" 根。降档或关闭前先放下重物。",Wrap);
+            if(On(Feature.Materials)){
+                GUILayout.Label("绳子、树枝和竹棍等共用 "+materialScale.Value+" 倍。绳子原限 10 根时，目标 "+10*materialScale.Value+" 根。负重上限单独设置。",Wrap);
+                GUILayout.Label("绳子  "+ropeStatus+" · 超额绳子叠放在原位。存档、降档或关闭前先移出超额材料。",Wrap);
+            }
+        }
         void Options(){
             GUILayout.Label(string.Join("    ",KeyLabels())+"   ·   联机不会暂停。",Wrap);
+            CapacitySettings();
             MiniSettings();
-            for(int i=0;i<names.Length;i+=2){
+            for(int i=0;i<otherFeatures.Length;i+=2){
                 GUILayout.BeginHorizontal();
-                for(int j=i;j<Math.Min(i+2,names.Length);j++){
-                    Feature f=(Feature)j;var on=options[f].Value;
+                for(int j=i;j<Math.Min(i+2,otherFeatures.Length);j++){
+                    Feature f=otherFeatures[j];var on=options[f].Value;
                     GUI.color=on?Mint:Color.white;
-                    if(GUILayout.Button((on?"[开]  ":"[关]  ")+names[j],GUILayout.Height(29),GUILayout.ExpandWidth(true)))Toggle(f);
+                    if(GUILayout.Button((on?"[开]  ":"[关]  ")+names[(int)f],GUILayout.Height(29),GUILayout.ExpandWidth(true)))Toggle(f);
                 }
                 GUI.color=Color.white;GUILayout.EndHorizontal();
                 if(page==0)return;
@@ -117,19 +149,6 @@ namespace GreenHellAssistant
             if(On(Feature.Keys)&&GUILayout.Button(folded.Value?"展开侧边快捷键":"收起侧边快捷键，仅保留面板入口"))folded.Value=!folded.Value;
             if(On(Feature.Stash))Slide("每种物品至少保留",keepStock,0,20);
             if(GUILayout.Button("营地 · 整理 / 入箱 / 蓝图与取材",GUILayout.Height(32)))Panel(7);
-            if(On(Feature.Haul)){
-                int oldMultiplier=multiplier.Value;
-                Slide("搬运统一倍率",multiplier,1,10);
-                if(oldMultiplier!=multiplier.Value)nextSlow=0;
-                GUILayout.Label("肩扛类物资共用倍率，原本能扛 3 根时可扩至 "+(3*multiplier.Value)+" 根。降低倍率前先放下重物。",Wrap);
-            }
-            if(On(Feature.Materials)){
-                int oldScale=materialScale.Value;
-                Slide("背包材料倍率",materialScale,1,10);
-                GUILayout.Label("绳子  "+(materialScale.Value>1?ropeStatus:"原版容量")+" · 多出的绳子叠放在原位，数量以背包清单为准。",Wrap);
-                if(oldScale!=materialScale.Value)nextSlow=0;
-                GUILayout.Label("树枝、小树枝、竹棍和绳子原位扩容。10 根可扩至 "+(10*materialScale.Value)+" 根。重量、武器位和快捷键保持原样。存档、关闭或降低倍率前请先移出超额材料。",Wrap);
-            }
             if(On(Feature.Weight))Slide("负重上限 kg",capacity,50,500);
             if(On(Feature.Drop)){
                 GUILayout.Label("快捷丢包  "+dropKey.Value+" 键：瞄准地面按 "+dropKey.Value+"，从背包移出一件物品丢到瞄准点。背包界面里鼠标指向过的物品会优先被丢出。",Wrap);

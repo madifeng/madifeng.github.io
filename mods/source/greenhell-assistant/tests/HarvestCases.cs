@@ -81,7 +81,9 @@ internal partial class Verify {
         foreach(float amount in new[]{0,-1,float.NaN,float.PositiveInfinity}){
             damage.m_Damage=amount;Check(TreeHit.Begin(tree,damage)==null,"invalid damage");
         }
-        foreach(int multiplier in new[]{1,2,3,4,5,6,7,8,9,10}){
+        Check(Rules.MinBoost==2&&Rules.MaxBoost==10,"nine selectable capacity multipliers");
+        Check(CarryRules.Capacity(2,1,true)==2&&CarryRules.Capacity(10,1,false)==10,"off restores native capacity");
+        for(int multiplier=Rules.MinBoost;multiplier<=Rules.MaxBoost;multiplier++){
             Check(CarryRules.Capacity(2,multiplier,true)+1==3*multiplier,"bamboo includes root");
             Check(CarryRules.Capacity(10,multiplier,false)==10*multiplier,"backpack counts every slot");
         }

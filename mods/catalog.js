@@ -4,7 +4,7 @@ window.MDF_MODS = [
     "title": "GreenHell Assistant",
     "game": "Green Hell",
     "type": "生存辅助",
-    "summary": "竹材沿用木头的搬运倍率，补充挂点重置后的恢复处理。额外绳子叠放在原位，F8 可查看实际根数。两个扩容开关默认关闭，0.3.6 待 Windows 实测。",
+    "summary": "F8 功能页顶部可分别设置竹材搬运和绳子扩容，各有 2～10 倍九个整数档。两项默认关闭，保留上次选择。0.3.7 已离线验证，待 Windows 实测。",
     "install": [
       "先备份存档。Steam 库中右键 Green Hell，选择管理 → 浏览本地文件，找到 GH.exe。",
       "首次安装请将官方 BepInEx_win_x64_5.4.23.2.zip 解压到 GH.exe 同级，启动到主菜单后退出。已有可用的 BepInEx 5 x64 可跳过。",
@@ -23,6 +23,19 @@ window.MDF_MODS = [
       "files/greenhell-assistant/greenhell-assistant-06e37898fa4792bb.jpg"
     ],
     "versions": [
+      {
+        "version": "0.3.7",
+        "date": "2026-12-18",
+        "compatibility": "Windows x64 · Steam 普通版 Build 21698250 · 0.3.7 已离线验证，待 Windows 实测",
+        "changes": [
+          "竹材搬运倍率 · F8 → 功能 → 搬运增强 · 竹材等。点左侧开关，右侧任选 2～10 倍整数档。竹材与木材等共用这一档。原来能扛 3 根时，选 4 倍的目标是 12 根。",
+          "绳子扩容倍率 · F8 → 功能 → 背包材料扩容 · 绳子等。单独选择 2～10 倍整数档。绳子与树枝等背包材料共用这一档。原上限 10 根时，选 6 倍的目标是 60 根。下方可看绳子实际根数。",
+          "保留倍率 · F8 → 功能顶部。关闭时可预选倍率，开启后生效。关闭恢复原版容量，重新开启沿用上次选择。降档或关闭前先放下重物并移出超额材料。"
+        ],
+        "download": "files/greenhell-assistant/greenhell-assistant-4f5acf227fcc1820.zip",
+        "size": 78915,
+        "sha256": "4f5acf227fcc182018abd5e7c72998c1c061cf755f9edd943da3f2b466fefdbc"
+      },
       {
         "version": "0.3.6",
         "date": "2026-12-18",

@@ -8,7 +8,7 @@ using HarmonyLib;
 using UnityEngine;
 namespace GreenHellAssistant
 {
-    [BepInPlugin(Id,"GreenHell Assistant","0.3.6")]
+    [BepInPlugin(Id,"GreenHell Assistant","0.3.7")]
     [BepInProcess("GH.exe")]
     // Run the existing cursor unlock in Update and LateUpdate after the game's UI.
     [DefaultExecutionOrder(30000)]
@@ -40,6 +40,13 @@ namespace GreenHellAssistant
         void Safe(string label,Action action){
             try{action();}catch(Exception e){if(warnings.Add(label)){Logger.LogWarning(label+" "+e.GetType().Name+" "+e.Message);checks.Add(label+" · "+e.GetType().Name);}}
         }
+        // Old configurations used 1 to leave capacity unchanged even when enabled.
+        // Keep that behavior on upgrade. Only the switch controls native capacity now.
+        static void RestoreBoost(ConfigEntry<bool> enabled,ConfigEntry<int> factor){
+            if(factor.Value>=Rules.MinBoost)return;
+            enabled.Value=false;
+            factor.Value=Rules.MinBoost;
+        }
         void Awake(){
             Active=this;dir=Path.Combine(Paths.ConfigPath,"GreenHellAssistant");
             foreach(Feature f in Enum.GetValues(typeof(Feature))){
@@ -47,7 +54,12 @@ namespace GreenHellAssistant
                 options[f]=Config.Bind("Features",f.ToString(),start,names[(int)f]);
             }
             ConfigEntry<int> Num(string key,int def,int min,int max)=>Config.Bind("Options",key,def,new ConfigDescription(key,new AcceptableValueRange<int>(min,max)));
-            multiplier=Num("CarryMultiplier",2,1,10);materialScale=Num("MaterialMultiplier",2,1,10);capacity=Num("BackpackKg",150,50,500);radius=Num("SearchMeters",35,5,100);
+            // Accept 1 on disk for migration only. F8 offers 2 through 10.
+            multiplier=Num("CarryMultiplier",Rules.MinBoost,1,Rules.MaxBoost);
+            materialScale=Num("MaterialMultiplier",Rules.MinBoost,1,Rules.MaxBoost);
+            RestoreBoost(options[Feature.Haul],multiplier);
+            RestoreBoost(options[Feature.Materials],materialScale);
+            capacity=Num("BackpackKg",150,50,500);radius=Num("SearchMeters",35,5,100);
             brightness=Num("Brightness",110,70,155);saturation=Num("Saturation",108,60,150);contrast=Num("Contrast",105,70,130);
             wanted=Config.Bind("Finder","SelectedIds","","Comma separated selected resources");
             foreach(string id in wanted.Value.Split(','))if(id.Length>0)selected.Add(id);
@@ -80,7 +92,7 @@ namespace GreenHellAssistant
             checks.Add("疾病 "+(Game.Method("PlayerDiseasesModule","GetAllDiseases",0)!=null?"已匹配":"未匹配"));
             checks.Add("地图定位 "+(Game.T("Player")!=null?"已识别玩家类型":"未匹配"));
             foreach(string s in checks)Logger.LogInfo(s);
-            Logger.LogInfo("GreenHell Assistant 0.3.6 | target Steam 21698250 | Unity "+Application.unityVersion+" | F8 menu");
+            Logger.LogInfo("GreenHell Assistant 0.3.7 | target Steam 21698250 | Unity "+Application.unityVersion+" | F8 menu");
             Safe("地图文件",LoadLocal);
             Safe("接口类型",InspectContracts);
             SaveDiagnostic();

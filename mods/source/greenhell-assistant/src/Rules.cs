@@ -6,7 +6,9 @@ namespace GreenHellAssistant
 {
     internal static class Rules
     {
-        internal static int Scale(int v) => Math.Max(1,Math.Min(10,v));
+        // A scale of one is reserved for returning items to native capacity.
+        internal const int MinBoost=2, MaxBoost=10;
+        internal static int Scale(int v) => Math.Max(1,Math.Min(MaxBoost,v));
         internal static int Capacity(int slots,int factor) => checked((slots+1)*Scale(factor)-1);
         // Known IDs for rack exclusions and tree identification only. Hauling is capability-based.
         internal static bool PackMaterial(string id)=>Stick(id)||string.Equals(id,"Rope",StringComparison.OrdinalIgnoreCase);
