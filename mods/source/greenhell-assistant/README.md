@@ -14,7 +14,11 @@ Both switches default to off with 2× preselected. Turning a switch off restores
 
 This release keeps the Q quick-drop shortcut and vine bonus from 0.3.4. Both default to on. Version 0.3.7 has passed offline checks only.
 
-Game hooks, save compatibility and multiplayer behavior still need testing in Green Hell on Windows for the new features. Use a backed-up single-player save. Put heavy items down and return the backpack to its original capacity before saving, reducing the multiplier, disabling the mod or reverting to an earlier version.
+### Save compatibility
+
+**Saving and reloading excess inventory is unverified.** Slot capacity and item persistence are separate. Using a rope from an original slot can leave a rope in an extra slot even when the total is back to ten. Before saving, lowering a multiplier or disabling the mod, put down all shoulder loads and transfer the entire affected material type into normal storage. Disable expansion before taking items back up to the original limit.
+
+Keep a backup outside Steam and use an empty single-player save slot. For existing saves with extra items, keep the same plugin and multipliers for the first reload. Avoid overwriting the original save if anything is missing or duplicated. See the [Windows test procedure](CHANGELOG.md#save-check). Multiplayer requires separate testing.
 
 - [src](src) contains the plugin and the C# project.
 - [build](build) contains the build step that binds framework types to Unity Mono.
